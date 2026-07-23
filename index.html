@@ -3,148 +3,91 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Water Heart — wizualizacja doby · 4MA</title>
+<title>Water Heart — realistyczna wizualizacja 3D · 4MA</title>
 <style>
   :root{
-    --rose:#e35d7d;
-    --rose-soft:#f6a3b6;
-    --panel-bg:rgba(20,14,24,.42);
-    --panel-brd:rgba(255,255,255,.18);
-    --txt:#fff;
-    --txt-dim:rgba(255,255,255,.72);
+    --rose:#e35d7d;--rose-soft:#f6a3b6;
+    --panel-bg:rgba(16,12,20,.46);--panel-brd:rgba(255,255,255,.16);
+    --txt:#fff;--txt-dim:rgba(255,255,255,.72);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{
-    background:#05070f;color:var(--txt);
-    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-    overflow:hidden;height:100dvh;
-    -webkit-user-select:none;user-select:none;
-  }
-  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  body{background:#04060d;color:var(--txt);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    overflow:hidden;height:100dvh;-webkit-user-select:none;user-select:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #gl{z-index:1}
+  #fx{z-index:2;touch-action:none}
 
-  /* nagłówek scenki */
-  .head{
-    position:fixed;top:0;left:0;right:0;z-index:5;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:18px 22px;pointer-events:none;
-    text-shadow:0 2px 10px rgba(0,0,0,.45);
-  }
-  .head .brand{display:flex;flex-direction:column;gap:2px}
-  .head .brand b{font-family:Georgia,serif;font-size:22px;letter-spacing:.01em}
+  .head{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 22px;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.55)}
+  .head .brand b{font-family:Georgia,serif;font-size:22px;letter-spacing:.01em;display:block}
   .head .brand b em{font-style:italic;color:var(--rose-soft)}
   .head .brand span{font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--txt-dim);font-weight:700}
-  .head .tag{
-    font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
-    color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-soft));
-    padding:7px 12px;border-radius:999px;box-shadow:0 8px 20px -8px var(--rose);
-  }
+  .head .tag{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:#fff;
+    background:linear-gradient(135deg,var(--rose),var(--rose-soft));padding:7px 12px;border-radius:999px;box-shadow:0 8px 22px -8px var(--rose)}
 
-  /* panel sterowania */
-  .panel{
-    position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;
-    z-index:6;width:min(560px,calc(100vw - 28px));
-    background:var(--panel-bg);border:1px solid var(--panel-brd);
-    border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    box-shadow:0 24px 60px -24px rgba(0,0,0,.7);
-    padding:15px 17px 16px;
-    display:flex;flex-direction:column;gap:13px;
-  }
+  .tip{position:fixed;left:50%;translate:-50% 0;z-index:5;top:64px;font-size:11px;color:var(--txt-dim);
+    letter-spacing:.04em;background:rgba(0,0,0,.28);padding:6px 12px;border-radius:999px;backdrop-filter:blur(6px);
+    pointer-events:none;animation:fade 6.5s ease forwards}
+  @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+
+  .panel{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;z-index:6;
+    width:min(580px,calc(100vw - 26px));background:var(--panel-bg);border:1px solid var(--panel-brd);
+    border-radius:22px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 24px 60px -24px rgba(0,0,0,.75);padding:15px 17px 16px;display:flex;flex-direction:column;gap:13px}
   .clockrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .clock{display:flex;align-items:baseline;gap:10px}
   .clock .hh{font-family:Georgia,serif;font-size:30px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
   .clock .phase{font-size:12px;color:var(--txt-dim);letter-spacing:.06em;font-weight:600}
-  .clock .icon{font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-  .auto{
-    font:inherit;cursor:pointer;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.03em;
-    display:inline-flex;align-items:center;gap:7px;
-    padding:9px 14px;border-radius:999px;border:1px solid var(--panel-brd);
-    background:rgba(255,255,255,.10);transition:background .2s,transform .12s;
-  }
-  .auto:hover{background:rgba(255,255,255,.18)}
-  .auto:active{transform:scale(.95)}
+  .clock .icon{font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+  .auto{font:inherit;cursor:pointer;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.03em;
+    display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:1px solid var(--panel-brd);
+    background:rgba(255,255,255,.10);transition:background .2s,transform .12s}
+  .auto:hover{background:rgba(255,255,255,.18)}.auto:active{transform:scale(.95)}
   .auto.on{background:linear-gradient(135deg,var(--rose),var(--rose-soft));border-color:transparent}
 
-  /* suwak godzin */
   .slider{position:relative;padding:2px 0}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
-    background:linear-gradient(90deg,
-      #0b1026 0%, #2b2f63 12%, #e0a07f 22%, #ffd9ad 30%, #dff0fc 50%,
-      #ffd69a 68%, #f6a06a 76%, #9c5f84 85%, #1a2350 96%, #0b1026 100%);
-    outline:none;cursor:pointer;box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);
-    border:3px solid #fff;box-shadow:0 4px 14px -3px rgba(0,0,0,.6),0 0 0 4px rgba(227,93,125,.25);
-    cursor:pointer;
-  }
-  input[type=range]::-moz-range-thumb{
-    width:24px;height:24px;border-radius:50%;
-    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);
-    border:3px solid #fff;box-shadow:0 4px 14px -3px rgba(0,0,0,.6);cursor:pointer;
-  }
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;outline:none;cursor:pointer;
+    background:linear-gradient(90deg,#070b1e 0%,#1d2650 12%,#e0a07f 22%,#ffd9ad 30%,#dff0fc 50%,#ffd69a 68%,#f6a06a 76%,#9c5f84 85%,#1a2350 96%,#070b1e 100%);
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);border:3px solid #fff;
+    box-shadow:0 4px 14px -3px rgba(0,0,0,.6),0 0 0 4px rgba(227,93,125,.25);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);border:3px solid #fff;box-shadow:0 4px 14px -3px rgba(0,0,0,.6);cursor:pointer}
   .ticks{display:flex;justify-content:space-between;margin-top:6px;padding:0 2px}
   .ticks span{font-size:9px;color:var(--txt-dim);letter-spacing:.05em;font-variant-numeric:tabular-nums}
 
-  /* przełączniki efektów */
-  .fx{display:flex;flex-wrap:wrap;gap:8px}
-  .fx button{
-    font:inherit;cursor:pointer;flex:1 1 auto;min-width:88px;
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    padding:10px 10px;border-radius:13px;font-size:12.5px;font-weight:600;letter-spacing:.01em;
-    color:var(--txt-dim);background:rgba(255,255,255,.06);
-    border:1px solid rgba(255,255,255,.10);
-    transition:all .18s ease;position:relative;
-  }
-  .fx button .led{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .18s}
-  .fx button.on{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
-  .fx button.on .led{background:var(--rose-soft);box-shadow:0 0 8px var(--rose-soft)}
-  .fx button:active{transform:scale(.96)}
-
-  .hint{
-    position:fixed;left:50%;bottom:calc(100% );translate:-50% 0;
-  }
-  .tip{
-    position:fixed;left:50%;translate:-50% 0;z-index:5;
-    top:64px;font-size:11px;color:var(--txt-dim);letter-spacing:.04em;
-    background:rgba(0,0,0,.22);padding:6px 12px;border-radius:999px;
-    backdrop-filter:blur(6px);pointer-events:none;
-    animation:fade 6s ease forwards;
-  }
-  @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
+  .fx-row{display:flex;flex-wrap:wrap;gap:8px}
+  .fx-row button{font:inherit;cursor:pointer;flex:1 1 auto;min-width:86px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px;border-radius:13px;font-size:12.5px;font-weight:600;color:var(--txt-dim);background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.10);transition:all .18s ease}
+  .fx-row button .led{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .18s}
+  .fx-row button.on{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+  .fx-row button.on .led{background:var(--rose-soft);box-shadow:0 0 8px var(--rose-soft)}
+  .fx-row button:active{transform:scale(.96)}
 </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
+  <canvas id="gl"></canvas>
+  <canvas id="fx"></canvas>
 
   <div class="head">
-    <div class="brand">
-      <b>Water <em>Heart</em></b>
-      <span>4MA · Wodne Place Zabaw</span>
-    </div>
+    <div class="brand"><b>Water <em>Heart</em></b><span>4MA · Wodne Place Zabaw</span></div>
     <div class="tag">Love Collection</div>
   </div>
-
   <div class="tip">Dotknij sceny, aby trysnęła woda ✦</div>
 
   <div class="panel">
     <div class="clockrow">
-      <div class="clock">
-        <span class="icon" id="phaseIcon">🌅</span>
-        <span class="hh" id="hh">18:40</span>
-        <span class="phase" id="phase">Zachód słońca</span>
-      </div>
+      <div class="clock"><span class="icon" id="phaseIcon">🌅</span><span class="hh" id="hh">18:40</span><span class="phase" id="phase">Zachód słońca</span></div>
       <button class="auto" id="auto"><span id="autoIco">▶</span> Auto</button>
     </div>
-
     <div class="slider">
-      <input type="range" id="time" min="0" max="1439" step="1" value="1120" aria-label="Pora dnia (godzina)" />
+      <input type="range" id="time" min="0" max="1439" step="1" value="1120" aria-label="Pora dnia" />
       <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
     </div>
-
-    <div class="fx" id="fx">
+    <div class="fx-row" id="fxrow">
       <button data-fx="fountain" class="on"><span class="led"></span>💧 Fontanna</button>
       <button data-fx="mist" class="on"><span class="led"></span>🌫️ Mgła</button>
       <button data-fx="led" class="on"><span class="led"></span>✦ LED</button>
@@ -153,300 +96,327 @@
     </div>
   </div>
 
+<script id="frag" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec3  uTop, uMid, uHor, uLightCol;
+uniform vec3  uLightDir;
+uniform float uWarm, uDay, uNight, uLed, uIsMoon;
+
+float dot2(vec2 v){return dot(v,v);}
+float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+
+// IQ signed heart (point at bottom, lobes on top; occupies x[-1,1] y[0,1.3])
+float sdHeart(vec2 p){
+  p.x=abs(p.x);
+  if(p.y+p.x>1.0) return sqrt(dot2(p-vec2(0.25,0.75)))-sqrt(2.0)/4.0;
+  return sqrt(min(dot2(p-vec2(0.0,1.0)), dot2(p-0.5*max(p.x+p.y,0.0))))*sign(p.x-p.y);
+}
+// one heart as a bent chrome tube, centred at origin, offset by dx on x
+float heartTube(vec3 p, float dx){
+  p.x-=dx;
+  float s=1.65;
+  vec3 q=p/s;
+  q.y+=0.62;                       // shift so heart body straddles y=0
+  float d2=abs(sdHeart(q.xy));     // distance to the heart *curve*
+  float d=sqrt(d2*d2+q.z*q.z)-0.058;
+  return d*s;
+}
+float map(vec3 p){
+  return min(heartTube(p,-0.5), heartTube(p,0.5));
+}
+vec3 calcNormal(vec3 p){
+  vec2 e=vec2(0.0012,0.0);
+  return normalize(vec3(
+    map(p+e.xyy)-map(p-e.xyy),
+    map(p+e.yxy)-map(p-e.yxy),
+    map(p+e.yyx)-map(p-e.yyx)));
+}
+vec3 skyColor(vec3 rd){
+  float h=clamp(rd.y,-1.0,1.0);
+  vec3 col=mix(uHor,uMid,smoothstep(-0.05,0.35,h));
+  col=mix(col,uTop,smoothstep(0.25,0.95,h));
+  col=mix(uHor*0.55,col,smoothstep(-0.30,0.02,h));   // below horizon
+  float d=max(dot(rd,uLightDir),0.0);
+  col+=uLightCol*pow(d,6.0)*0.30*(0.35+uWarm);        // glow
+  col+=uLightCol*smoothstep(0.9993,0.99975,d)*(uIsMoon>0.5?2.2:7.0); // disk
+  if(uNight>0.02 && h>0.0){
+    vec2 g=rd.xz/(abs(rd.y)+0.16)*13.0;
+    vec2 id=floor(g);
+    float st=hash21(id);
+    if(st>0.965){
+      vec2 f=fract(g)-0.5;
+      float s=smoothstep(0.07,0.0,length(f));
+      col+=vec3(1.0)*s*uNight*(0.55+0.45*sin(uTime*2.5+st*40.0));
+    }
+  }
+  return col;
+}
+float rayHeart(vec3 ro, vec3 rd, float tmax){
+  float t=0.0;
+  for(int i=0;i<96;i++){
+    vec3 p=ro+rd*t;
+    float d=map(p);
+    if(d<0.0012) return t;
+    t+=d;
+    if(t>tmax) break;
+  }
+  return -1.0;
+}
+vec3 metal(vec3 p, vec3 rd){
+  vec3 n=calcNormal(p);
+  vec3 refl=reflect(rd,n);
+  vec3 env=skyColor(refl);
+  float fres=pow(1.0-max(dot(-rd,n),0.0),3.0);
+  float spec=pow(max(dot(refl,uLightDir),0.0),160.0);
+  vec3 col=env*0.92;
+  col=mix(col,env*1.15,fres*0.4);
+  col+=uLightCol*spec*(uIsMoon>0.5?0.6:2.2);
+  col+=vec3(0.95,0.28,0.42)*uLed;      // podświetlenie LED (róż)
+  return col;
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy-0.5*uRes)/uRes.y;
+  float aspect=uRes.x/uRes.y;
+  float dist=5.4*max(1.0,1.08/aspect);
+  vec3 ro=vec3(0.0,0.35,dist);
+  vec3 ta=vec3(0.0,-0.05,0.0);
+  vec3 fw=normalize(ta-ro);
+  vec3 rt=normalize(cross(vec3(0.0,1.0,0.0),fw));
+  vec3 up=cross(fw,rt);
+  vec3 rd=normalize(uv.x*rt+uv.y*up+1.7*fw);
+
+  vec3 col;
+  float t=rayHeart(ro,rd,26.0);
+  if(t>0.0){
+    col=metal(ro+rd*t, rd);
+  } else {
+    float gy=-1.15;
+    if(rd.y<-0.001){
+      float tg=(gy-ro.y)/rd.y;
+      if(tg>0.0 && tg<60.0){
+        vec3 gp=ro+rd*tg;
+        vec3 grd=reflect(rd,vec3(0.0,1.0,0.0));
+        vec3 refc=skyColor(grd);
+        float tr=rayHeart(gp+grd*0.02,grd,14.0);   // odbicie serca w tafli
+        if(tr>0.0){ refc=metal(gp+grd*(tr+0.02),grd); }
+        float fres=pow(1.0-max(-rd.y,0.0),4.0);
+        vec3 wet=mix(uHor*0.16, refc, 0.50+0.45*fres);
+        // miękki cień/AO pod sercami
+        float sh=smoothstep(1.9,0.5,length(vec2(abs(gp.x)-0.5,gp.z)));
+        wet*=mix(1.0,0.45,sh*0.8);
+        float fog=smoothstep(3.0,42.0,tg);
+        col=mix(wet, skyColor(rd), fog);
+      } else { col=skyColor(rd); }
+    } else {
+      col=skyColor(rd);
+    }
+  }
+  // ekspozycja + gamma (tonemapping filmowy)
+  col=vec3(1.0)-exp(-col*1.15);
+  col=pow(max(col,0.0),vec3(0.4545));
+  // delikatna winieta
+  float v=smoothstep(1.25,0.35,length(uv));
+  col*=mix(0.82,1.0,v);
+  gl_FragColor=vec4(col,1.0);
+}
+</script>
+
 <script>
 (() => {
   "use strict";
-  const cv=document.getElementById('scene'), ctx=cv.getContext('2d');
+  const glc=document.getElementById('gl'), fxc=document.getElementById('fx');
+  const ctx=fxc.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W=0,H=0,DPR=1;
-  function resize(){
-    W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
-    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-    ctx.setTransform(DPR,0,0,DPR,0,0);
-    buildStars();
-  }
-  addEventListener('resize',resize);
+  let W=0,H=0,DPR=1,GLS=1;
 
   // ---------- stan ----------
   const state={fountain:true,mist:true,led:true,petals:true,music:false};
-  let minutes=1120;          // 18:40
-  let auto=false;
+  let minutes=1120, auto=false;
 
   // ---------- palety doby ----------
-  // h: godzina, top/mid/hor: kolory nieba, sun: kolor tarczy, day: ilość światła 0..1, warm: ciepło nasłonecznienia
   const STOPS=[
     {h:0,  top:'#070b1e',mid:'#111a3d',hor:'#1d2650',sun:'#cfd8ff',day:0.05,warm:0.05},
     {h:4,  top:'#0a1030',mid:'#182154',hor:'#2b2f63',sun:'#cfd8ff',day:0.08,warm:0.05},
-    {h:5.5,top:'#2c2547',mid:'#7d5a86',hor:'#e6a486',sun:'#ffd0a6',day:0.32,warm:0.7},
+    {h:5.5,top:'#2c2547',mid:'#7d5a86',hor:'#e6a486',sun:'#ffd0a6',day:0.32,warm:0.75},
     {h:7,  top:'#7fa9cf',mid:'#f0c49f',hor:'#ffdcb0',sun:'#fff0d8',day:0.62,warm:0.6},
     {h:10, top:'#6fa9e0',mid:'#bfe0f4',hor:'#e9f4fb',sun:'#fff8ec',day:0.95,warm:0.25},
     {h:13, top:'#5b9fe6',mid:'#a6d2f2',hor:'#dff0fc',sun:'#fffaf0',day:1.0, warm:0.2},
-    {h:16, top:'#5f9fe0',mid:'#c3ddf0',hor:'#e6f2fb',sun:'#fff4e0',day:0.9, warm:0.35},
-    {h:17.5,top:'#5b7fc9',mid:'#eec294',hor:'#ffd79c',sun:'#ffdca0',day:0.78,warm:0.75},
-    {h:18.7,top:'#3f3d7a',mid:'#c65d88',hor:'#f7a76c',sun:'#ff9d63',day:0.5, warm:0.95},
+    {h:16, top:'#5f9fe0',mid:'#c3ddf0',hor:'#e6f2fb',sun:'#fff4e0',day:0.9, warm:0.4},
+    {h:17.5,top:'#5b7fc9',mid:'#eec294',hor:'#ffd79c',sun:'#ffdca0',day:0.78,warm:0.8},
+    {h:18.7,top:'#3f3d7a',mid:'#c65d88',hor:'#f7a76c',sun:'#ff9d63',day:0.5, warm:1.0},
     {h:20, top:'#241f52',mid:'#5a3e78',hor:'#9c5f84',sun:'#ffb98f',day:0.22,warm:0.5},
     {h:22, top:'#0c1230',mid:'#1a2350',hor:'#2a2f5e',sun:'#cfd8ff',day:0.08,warm:0.1},
     {h:24, top:'#070b1e',mid:'#111a3d',hor:'#1d2650',sun:'#cfd8ff',day:0.05,warm:0.05}
   ];
-  const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const rgb=(a,t)=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
-  const lerp=(a,b,t)=>a+(b-a)*t;
-  const lerpC=(A,B,t)=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];
+  const hx=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+  const L=(a,b,t)=>a+(b-a)*t, LC=(A,B,t)=>[L(A[0],B[0],t),L(A[1],B[1],t),L(A[2],B[2],t)];
   function sky(hour){
     let i=0;for(;i<STOPS.length-1;i++){if(hour>=STOPS[i].h&&hour<=STOPS[i+1].h)break;}
     const A=STOPS[i],B=STOPS[i+1],t=(hour-A.h)/(B.h-A.h||1);
-    return{
-      top:lerpC(hx(A.top),hx(B.top),t),
-      mid:lerpC(hx(A.mid),hx(B.mid),t),
-      hor:lerpC(hx(A.hor),hx(B.hor),t),
-      sun:lerpC(hx(A.sun),hx(B.sun),t),
-      day:lerp(A.day,B.day,t),
-      warm:lerp(A.warm,B.warm,t)
-    };
+    return{top:LC(hx(A.top),hx(B.top),t),mid:LC(hx(A.mid),hx(B.mid),t),hor:LC(hx(A.hor),hx(B.hor),t),
+      sun:LC(hx(A.sun),hx(B.sun),t),day:L(A.day,B.day,t),warm:L(A.warm,B.warm,t)};
+  }
+  function celestial(hour){
+    // słońce nad horyzontem 6..18, poza tym księżyc
+    if(hour>=6&&hour<=18){
+      const a=(hour-6)/12*Math.PI;           // 0..PI
+      const dir=[Math.cos(a)*0.9, Math.sin(a)*0.95+0.02, -0.28];
+      return {dir:norm(dir), moon:0};
+    }
+    const mh=hour<6?hour+6:hour-18;           // 0..12 nocą
+    const a=mh/12*Math.PI;
+    const dir=[-Math.cos(a)*0.9, Math.sin(a)*0.9+0.02, -0.28];
+    return {dir:norm(dir), moon:1};
+  }
+  function norm(v){const l=Math.hypot(v[0],v[1],v[2])||1;return [v[0]/l,v[1]/l,v[2]/l];}
+
+  // ================= WebGL =================
+  let gl=null, prog=null, uni={}, glOK=false;
+  function initGL(){
+    gl=glc.getContext('webgl')||glc.getContext('experimental-webgl');
+    if(!gl) return false;
+    const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}`;
+    const fs=document.getElementById('frag').textContent;
+    const c=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);
+      if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(sh));return null;}return sh;};
+    const v=c(gl.VERTEX_SHADER,vs), f=c(gl.FRAGMENT_SHADER,fs);
+    if(!v||!f) return false;
+    prog=gl.createProgram();gl.attachShader(prog,v);gl.attachShader(prog,f);gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.warn(gl.getProgramInfoLog(prog));return false;}
+    gl.useProgram(prog);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ['uRes','uTime','uTop','uMid','uHor','uLightCol','uLightDir','uWarm','uDay','uNight','uLed','uIsMoon'].forEach(n=>uni[n]=gl.getUniformLocation(prog,n));
+    return true;
+  }
+  function renderGL(hour,tsec){
+    const P=sky(hour), c=celestial(hour);
+    gl.viewport(0,0,glc.width,glc.height);
+    gl.uniform2f(uni.uRes,glc.width,glc.height);
+    gl.uniform1f(uni.uTime,tsec);
+    gl.uniform3fv(uni.uTop,P.top);gl.uniform3fv(uni.uMid,P.mid);gl.uniform3fv(uni.uHor,P.hor);
+    gl.uniform3fv(uni.uLightCol,P.sun);gl.uniform3fv(uni.uLightDir,c.dir);
+    gl.uniform1f(uni.uWarm,P.warm);gl.uniform1f(uni.uDay,P.day);
+    gl.uniform1f(uni.uNight,Math.max(0,1-P.day*1.4));
+    gl.uniform1f(uni.uLed, state.led?(0.12+Math.max(0,1-P.day*1.4)*0.55):0);
+    gl.uniform1f(uni.uIsMoon,c.moon);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   }
 
-  // ---------- gwiazdy ----------
-  let stars=[];
-  function buildStars(){
-    stars=[];const n=Math.round((W*H)/9000);
-    for(let i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H*0.62,r:Math.random()*1.3+.3,tw:Math.random()*6.28,sp:.5+Math.random()});
+  // ================= tło zapasowe (2D) =================
+  const HP=new Path2D("M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z");
+  function renderFallback(hour){
+    const P=sky(hour);const gy=H*0.72;
+    const rgb=a=>`rgb(${a[0]*255|0},${a[1]*255|0},${a[2]*255|0})`;
+    const sg=ctx.createLinearGradient(0,0,0,gy);
+    sg.addColorStop(0,rgb(P.top));sg.addColorStop(.6,rgb(P.mid));sg.addColorStop(1,rgb(P.hor));
+    ctx.fillStyle=sg;ctx.fillRect(0,0,W,gy);
+    ctx.fillStyle=`rgb(${P.hor[0]*130|0},${P.hor[1]*130|0},${P.hor[2]*130|0})`;ctx.fillRect(0,gy,W,H-gy);
+    const hh=Math.min(H*0.4,W*0.42),s=hh/210,cy=gy-105*s,dx=hh*0.24,night=Math.max(0,1-P.day*1.4);
+    [-1,1].forEach(sd=>{ctx.save();ctx.translate(W/2+sd*dx,cy);ctx.scale(s,s);ctx.translate(-150,-130);
+      ctx.lineJoin='round';ctx.lineWidth=15;ctx.strokeStyle='#c3ced9';ctx.stroke(HP);
+      if(state.led){ctx.lineWidth=6;ctx.strokeStyle='#e35d7d';ctx.globalAlpha=0.4+0.6*night;ctx.stroke(HP);}ctx.restore();});
   }
 
-  // ---------- cząsteczki ----------
+  // ================= cząsteczki (woda / mgła / płatki) =================
   const jets=[],mist=[],splash=[],petals=[];
-  const JMAX=reduce?150:600;
-  function heartGeom(){
-    const hh=Math.min(H*0.40,W*0.42);
-    const gy=H*0.72;
-    const s=hh/210;
-    const cy=gy-105*s;
-    const dx=hh*0.24;
-    return{hh,gy,s,cy,cx:W/2,dx};
-  }
+  const JMAX=reduce?220:1000;
+  function geom(){const hh=Math.min(H*0.42,W*0.44);return{cx:W/2,cy:H*0.46,gy:H*0.665,hh,dx:hh*0.26};}
   function emit(){
-    if(!state.fountain) return;
-    const g=heartGeom();
-    // gejzer centralny (między sercami)
-    for(let i=0;i<2;i++){
-      const sp=(Math.random()-.5)*1.0;
-      jets.push({x:g.cx+sp*5,y:g.cy+g.hh*0.16,vx:sp*.7,vy:-(4.0+Math.random()*1.8),age:0,life:220,r:1.1+Math.random()*1.3});
-    }
-    // łuki z boków (z górnych łuków serc)
-    [-1,1].forEach(sd=>{ if(Math.random()<.85){
-      jets.push({x:g.cx+sd*g.dx*1.6,y:g.cy-g.hh*0.14,vx:sd*(1.6+Math.random()*1.2),vy:-(2.6+Math.random()*1.2),age:0,life:210,r:1+Math.random()*1.2});
-    }});
+    if(!state.fountain)return;const g=geom();
+    // gejzer centralny (gęsty, wysoki, tryska między sercami)
+    for(let i=0;i<4;i++){const sp=(Math.random()-.5)*1.2;
+      jets.push({x:g.cx+sp*6,y:g.cy+g.hh*0.12,vx:sp*.8,vy:-(5.0+Math.random()*2.2),age:0,life:240,r:1.0+Math.random()*1.6});}
+    // łuki wachlarzowe z górnych krzywizn serc
+    [-1,1].forEach(sd=>{ for(let i=0;i<2;i++)
+      jets.push({x:g.cx+sd*g.dx*1.5,y:g.cy-g.hh*0.12,vx:sd*(1.9+Math.random()*1.6),vy:-(2.8+Math.random()*1.5),age:0,life:225,r:.9+Math.random()*1.3});});
     // dysze u podstawy
-    for(let i=0;i<2;i++){
-      const ox=g.cx+(Math.random()-.5)*g.hh*0.9;
-      jets.push({x:ox,y:g.gy-4,vx:(Math.random()-.5)*.6,vy:-(1.6+Math.random()*1.5),age:0,life:170,r:1+Math.random()});
-    }
-    if(jets.length>JMAX) jets.splice(0,jets.length-JMAX);
+    for(let i=0;i<3;i++){const ox=g.cx+(Math.random()-.5)*g.hh*1.0;
+      jets.push({x:ox,y:g.gy-4,vx:(Math.random()-.5)*.7,vy:-(1.8+Math.random()*1.8),age:0,life:180,r:.9+Math.random()*1.1});}
+    if(jets.length>JMAX)jets.splice(0,jets.length-JMAX);
   }
-  function emitMist(){
-    if(!state.mist||mist.length>(reduce?45:170))return;
-    const g=heartGeom();
-    mist.push({x:g.cx+(Math.random()-.5)*g.hh*1.1,y:g.gy-2,vx:(Math.random()-.5)*.25,vy:-.2-Math.random()*.35,age:0,life:150+Math.random()*90,r:10+Math.random()*20});
-  }
-  function emitPetal(){
-    if(!state.petals||reduce||petals.length>16)return;
-    petals.push({x:Math.random()*W,y:-20,vx:.2+Math.random()*.5,vy:.35+Math.random()*.5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,s:5+Math.random()*6,sway:Math.random()*6.28});
-  }
-  function stepParticles(){
-    const g=heartGeom(),grav=.055;
-    for(let i=jets.length-1;i>=0;i--){const p=jets[i];p.vy+=grav;p.x+=p.vx;p.y+=p.vy;p.age++;
+  function emitMist(){if(!state.mist||mist.length>(reduce?60:150))return;const g=geom();
+    mist.push({x:g.cx+(Math.random()-.5)*g.hh*1.2,y:g.gy-2,vx:(Math.random()-.5)*.22,vy:-.18-Math.random()*.3,age:0,life:170+Math.random()*100,r:14+Math.random()*28});}
+  function emitPetal(){if(!state.petals||reduce||petals.length>16)return;
+    petals.push({x:Math.random()*W,y:-20,vx:.2+Math.random()*.5,vy:.35+Math.random()*.5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,s:5+Math.random()*6,sway:Math.random()*6.28});}
+  function stepP(){const g=geom(),gr=.055;
+    for(let i=jets.length-1;i>=0;i--){const p=jets[i];p.vy+=gr;p.x+=p.vx;p.y+=p.vy;p.age++;
       if(p.y>=g.gy){for(let k=0;k<2;k++)splash.push({x:p.x,y:g.gy,vx:(Math.random()-.5)*1.8,vy:-Math.random()*1.5-.3,age:0,life:22+Math.random()*14,r:1+Math.random()*1.3});jets.splice(i,1);continue;}
       if(p.age>p.life)jets.splice(i,1);}
     for(let i=mist.length-1;i>=0;i--){const m=mist[i];m.x+=m.vx;m.y+=m.vy;m.vy*=.995;m.r+=.16;m.age++;if(m.age>m.life)mist.splice(i,1);}
-    for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.vy+=grav*1.4;s.x+=s.vx;s.y+=s.vy;s.age++;if(s.age>s.life)splash.splice(i,1);}
+    for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.vy+=gr*1.4;s.x+=s.vx;s.y+=s.vy;s.age++;if(s.age>s.life)splash.splice(i,1);}
     for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.sway+=.03;p.x+=p.vx+Math.sin(p.sway)*.4;p.y+=p.vy;p.rot+=p.vr;if(p.y>H+20)petals.splice(i,1);}
   }
-
-  // ---------- serce (Path2D) ----------
-  const HEART="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z";
-  const HP=new Path2D(HEART);
-  function drawHeart(cx,cy,h,ledI,dayF){
-    const s=h/210;
-    ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-150,-130);
-    ctx.lineJoin='round';ctx.lineCap='round';
-    // poświata LED
-    if(ledI>0.02){
-      ctx.save();ctx.globalAlpha=ledI;ctx.strokeStyle='#f6a3b6';
-      ctx.shadowColor='#ff6f92';ctx.shadowBlur=34;ctx.lineWidth=17;ctx.stroke(HP);
-      ctx.shadowBlur=14;ctx.lineWidth=9;ctx.strokeStyle='#ffd2dd';ctx.stroke(HP);ctx.restore();
-    }
-    // stal 304
-    const gr=ctx.createLinearGradient(0,25,0,235);
-    const b=0.55+0.45*dayF; // ciemniejsza nocą
-    gr.addColorStop(0,`rgba(${244*b|0},${247*b|0},${250*b|0},1)`);
-    gr.addColorStop(.5,`rgba(${195*b|0},${206*b|0},${217*b|0},1)`);
-    gr.addColorStop(1,`rgba(${139*b|0},${152*b|0},${168*b|0},1)`);
-    ctx.lineWidth=15;ctx.strokeStyle=gr;ctx.stroke(HP);
-    // wewnętrzna linia różana
-    ctx.lineWidth=5;ctx.globalAlpha=0.45+0.55*ledI;ctx.strokeStyle='#e35d7d';ctx.stroke(HP);
-    // błysk
-    ctx.globalAlpha=0.5;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.85)';
-    ctx.save();ctx.beginPath();ctx.rect(40,40,120,120);ctx.clip();ctx.stroke(HP);ctx.restore();
-    ctx.restore();
-  }
-  function drawHearts(ledI,dayF){
-    const g=heartGeom();
-    drawHeart(g.cx-g.dx,g.cy,g.hh,ledI,dayF);
-    drawHeart(g.cx+g.dx,g.cy,g.hh,ledI,dayF);
-  }
-
-  // ---------- render ----------
-  let glow=0.5;
-  function frame(){
-    if(auto){minutes=(minutes+ (reduce?2: .9))%1440; syncTime();}
-    const hour=minutes/60;
-    const P=sky(hour);
-    const g=heartGeom();
-
-    // niebo
-    const sg=ctx.createLinearGradient(0,0,0,g.gy);
-    sg.addColorStop(0,rgb(P.top));sg.addColorStop(.6,rgb(P.mid));sg.addColorStop(1,rgb(P.hor));
-    ctx.fillStyle=sg;ctx.fillRect(0,0,W,g.gy);
-
-    // gwiazdy
-    const night=Math.max(0,1-P.day*1.4);
-    if(night>0.02){
-      for(const st of stars){st.tw+=0.03*st.sp;const a=night*(0.4+0.6*Math.abs(Math.sin(st.tw)));
-        ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,6.283);ctx.fill();}
-    }
-
-    // słońce / księżyc
-    drawCelestial(hour,P,g.gy);
-
-    // ciepła poświata nasłonecznienia
-    if(P.warm>0.05){
-      const cp=celestialPos(hour,g.gy);
-      const wg=ctx.createRadialGradient(cp.x,cp.y,0,cp.x,cp.y,Math.max(W,H)*0.7);
-      wg.addColorStop(0,`rgba(${P.sun[0]|0},${P.sun[1]|0},${P.sun[2]|0},${P.warm*0.35*(cp.sun?1:0.15)})`);
-      wg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=wg;ctx.fillRect(0,0,W,g.gy);ctx.restore();
-    }
-
-    // plac / mokra tafla
-    const grd=ctx.createLinearGradient(0,g.gy,0,H);
-    const hc=P.hor;
-    grd.addColorStop(0,`rgba(${hc[0]*.7|0},${hc[1]*.7|0},${hc[2]*.7|0},1)`);
-    grd.addColorStop(1,`rgba(${hc[0]*.32|0},${hc[1]*.32|0},${hc[2]*.34|0},1)`);
-    ctx.fillStyle=grd;ctx.fillRect(0,g.gy,W,H-g.gy);
-    // odblask nieba na tafli
-    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=0.16;
-    const rgd=ctx.createLinearGradient(0,g.gy,0,H);rgd.addColorStop(0,rgb(P.hor));rgd.addColorStop(.6,'rgba(0,0,0,0)');
-    ctx.fillStyle=rgd;ctx.fillRect(0,g.gy,W,H-g.gy);ctx.restore();
-
-    // odbicie serc
-    const ledI=state.led?(0.25+night*0.75):0;
-    ctx.save();
-    ctx.translate(0,2*g.gy);ctx.scale(1,-0.62);ctx.globalAlpha=0.20;
-    drawHearts(ledI*0.8,P.day);
-    ctx.restore();
-    // zanik odbicia
-    const fade=ctx.createLinearGradient(0,g.gy,0,H);
-    fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,`rgba(${hc[0]*.32|0},${hc[1]*.32|0},${hc[2]*.34|0},.85)`);
-    ctx.fillStyle=fade;ctx.fillRect(0,g.gy,W,H-g.gy);
-    // poświata pod sercem na tafli
-    if(ledI>0.05){
-      const pg=ctx.createRadialGradient(g.cx,g.gy,0,g.cx,g.gy,g.hh);
-      pg.addColorStop(0,`rgba(255,120,150,${0.18*ledI})`);pg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=pg;ctx.fillRect(0,g.gy-g.hh*0.2,W,H-(g.gy-g.hh*0.2));ctx.restore();
-    }
-
-    // mgła za sercem
+  function drawP(day){
     emitMist();
+    // mgła — miękki opar (radialne gradienty, nie dyski)
     ctx.save();ctx.globalCompositeOperation='screen';
-    for(const m of mist){const a=(1-m.age/m.life)*(0.10+0.06*P.day);
-      ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,6.283);ctx.fill();}
+    for(const m of mist){const a=(1-m.age/m.life)*(0.06+0.045*day);
+      const rg=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r);
+      rg.addColorStop(0,`rgba(255,255,255,${a})`);rg.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,6.283);ctx.fill();}
     ctx.restore();
-
-    // serca
-    drawHearts(ledI,P.day);
-
-    // woda
     emit();
+    // woda — poświata (bloom) + jasny rdzeń kropel
     ctx.save();ctx.globalCompositeOperation='screen';
     for(const p of jets){const a=Math.min(1,(1-p.age/p.life)+.2);
-      ctx.fillStyle=`rgba(233,247,253,${a*0.9})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
-    for(const s of splash){const a=(1-s.age/s.life);
-      ctx.fillStyle=`rgba(240,250,255,${a*0.8})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();}
+      ctx.fillStyle=`rgba(200,230,250,${a*0.22})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r*3.0,0,6.283);ctx.fill();}
+    for(const p of jets){const a=Math.min(1,(1-p.age/p.life)+.2);
+      ctx.fillStyle=`rgba(238,249,255,${a*0.95})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+    for(const s of splash){const a=(1-s.age/s.life);ctx.fillStyle=`rgba(240,250,255,${a*0.85})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();}
     ctx.restore();
-
-    // płatki
     if(Math.random()<0.02)emitPetal();
     for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=.75;
       const gp=ctx.createLinearGradient(0,-p.s,0,p.s);gp.addColorStop(0,'#f6a9bd');gp.addColorStop(1,'#e35d7d');
       ctx.fillStyle=gp;ctx.beginPath();ctx.ellipse(0,0,p.s*.62,p.s,0,0,6.283);ctx.fill();ctx.restore();}
     ctx.globalAlpha=1;
+  }
 
-    stepParticles();
+  // ================= pętla =================
+  let last=0;
+  function frame(ts){
+    const tsec=ts*0.001;
+    if(auto){minutes=(minutes+(reduce?2:.9))%1440;syncTime();}
+    const hour=minutes/60, P=sky(hour);
+    if(glOK) renderGL(hour,tsec); else renderFallback(hour);
+    ctx.clearRect(0,0,W,H);
+    if(!glOK) renderFallback(hour);      // tło rysowane też na fx (brak GL)
+    drawP(P.day);
+    stepP();
     requestAnimationFrame(frame);
   }
 
-  function celestialPos(hour,gy){
-    // słońce widoczne ~5.3..18.9
-    const sr=5.3,ss=18.9;
-    if(hour>=sr&&hour<=ss){const f=(hour-sr)/(ss-sr);
-      return{x:W*f,y:gy-Math.sin(f*Math.PI)*(H*0.60)-6,sun:true};}
-    // księżyc
-    let mh=hour<sr?hour+24:hour;const mr=ss,mss=sr+24;const f=(mh-mr)/(mss-mr);
-    return{x:W*f,y:gy-Math.sin(f*Math.PI)*(H*0.55)-6,sun:false};
+  // ================= rozmiar =================
+  function resize(){
+    W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
+    GLS=Math.min(1.4,devicePixelRatio||1);            // render 3D lżejszy niż 2x
+    glc.width=Math.round(W*GLS);glc.height=Math.round(H*GLS);
+    fxc.width=Math.round(W*DPR);fxc.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
   }
-  function drawCelestial(hour,P,gy){
-    const c=celestialPos(hour,gy);
-    if(c.y>gy+40)return;
-    const R=c.sun?Math.min(W,H)*0.045:Math.min(W,H)*0.036;
-    // halo
-    const hg=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,R*5);
-    const col=c.sun?P.sun:[210,220,255];
-    hg.addColorStop(0,`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${c.sun?0.55:0.35})`);
-    hg.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=hg;
-    ctx.beginPath();ctx.arc(c.x,c.y,R*5,0,6.283);ctx.fill();ctx.restore();
-    // tarcza
-    ctx.beginPath();ctx.arc(c.x,c.y,R,0,6.283);
-    ctx.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;ctx.fill();
-    if(!c.sun){ // cień księżyca
-      ctx.save();ctx.globalCompositeOperation='destination-out';
-      ctx.beginPath();ctx.arc(c.x+R*0.42,c.y-R*0.32,R*0.92,0,6.283);ctx.fill();ctx.restore();
-      ctx.beginPath();ctx.arc(c.x,c.y,R,0,6.283);ctx.strokeStyle='rgba(220,228,255,.5)';ctx.lineWidth=1;ctx.stroke();
-    }
-  }
+  addEventListener('resize',resize);
 
-  // ---------- UI ----------
+  // ================= UI =================
   const el=id=>document.getElementById(id);
   const timeInput=el('time'),hhEl=el('hh'),phaseEl=el('phase'),iconEl=el('phaseIcon');
-  const PHASES=[
-    [0,'Noc','🌙'],[5,'Świt','🌄'],[7,'Poranek','🌅'],[11,'Dzień','☀️'],
-    [16,'Złota godzina','🌇'],[18.2,'Zachód słońca','🌆'],[20,'Zmierzch','🌌'],[22,'Noc','🌙']
-  ];
-  function phaseFor(hour){let r=PHASES[0];for(const p of PHASES){if(hour>=p[0])r=p;}return r;}
-  function syncTime(){
-    const hour=minutes/60,hh=Math.floor(hour),mm=Math.floor(minutes%60);
+  const PHASES=[[0,'Noc','🌙'],[5,'Świt','🌄'],[7,'Poranek','🌅'],[11,'Dzień','☀️'],[16,'Złota godzina','🌇'],[18.2,'Zachód słońca','🌆'],[20,'Zmierzch','🌌'],[22,'Noc','🌙']];
+  function phaseFor(hour){let r=PHASES[0];for(const p of PHASES)if(hour>=p[0])r=p;return r;}
+  function syncTime(){const hour=minutes/60,hh=Math.floor(hour),mm=Math.floor(minutes%60);
     hhEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
-    const p=phaseFor(hour);phaseEl.textContent=p[1];iconEl.textContent=p[2];
-    timeInput.value=Math.floor(minutes);
-  }
+    const p=phaseFor(hour);phaseEl.textContent=p[1];iconEl.textContent=p[2];timeInput.value=Math.floor(minutes);}
   timeInput.addEventListener('input',()=>{minutes=+timeInput.value;auto=false;el('auto').classList.remove('on');el('autoIco').textContent='▶';syncTime();});
   el('auto').addEventListener('click',()=>{auto=!auto;el('auto').classList.toggle('on',auto);el('autoIco').textContent=auto?'⏸':'▶';});
-
-  document.getElementById('fx').addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b)return;
-    const key=b.dataset.fx;
-    if(key==='music'){toggleMusic(b);return;}
-    state[key]=!state[key];b.classList.toggle('on',state[key]);
-  });
-
-  // splash na dotyk
-  cv.addEventListener('pointerdown',e=>{
-    const g=heartGeom();
+  el('fxrow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.fx;
+    if(k==='music'){toggleMusic(b);return;}state[k]=!state[k];b.classList.toggle('on',state[k]);});
+  fxc.addEventListener('pointerdown',e=>{
     for(let i=0;i<80;i++){const ang=-Math.PI/2+(Math.random()-.5)*2.6,sp=3+Math.random()*4.5;
       jets.push({x:e.clientX,y:e.clientY,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,age:0,life:150,r:1+Math.random()*1.4});}
-    for(let i=0;i<10;i++)mist.push({x:e.clientX+(Math.random()-.5)*50,y:e.clientY,vx:(Math.random()-.5)*.3,vy:-.3,age:0,life:120,r:12});
-  });
+    for(let i=0;i<10;i++)mist.push({x:e.clientX+(Math.random()-.5)*50,y:e.clientY,vx:(Math.random()-.5)*.3,vy:-.3,age:0,life:120,r:12});});
 
-  // ================= MUZYKA =================
+  // ================= muzyka =================
   let actx=null,master=null,verb=null,musicOn=false,schedId=null,nextTime=0,chordIdx=0,beat=0;
   const nf=m=>440*Math.pow(2,(m-69)/12);
   const chords=[[50,57,62,66],[45,52,57,61],[47,54,59,62],[43,50,55,59]];
@@ -454,36 +424,30 @@
   function reverb(){const len=actx.sampleRate*2.4,buf=actx.createBuffer(2,len,actx.sampleRate);
     for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
     const c=actx.createConvolver();c.buffer=buf;return c;}
-  function voice(freq,time,dur,type,vol,pan){
-    const o=actx.createOscillator(),g=actx.createGain(),pn=actx.createStereoPanner();
+  function voice(freq,time,dur,type,vol,pan){const o=actx.createOscillator(),g=actx.createGain(),pn=actx.createStereoPanner();
     o.type=type;o.frequency.value=freq;if(type!=='sine')o.detune.value=(Math.random()-.5)*6;pn.pan.value=pan||0;
-    const atk=type==='sine'?.03:.25,rel=dur*.9+.6;
-    g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+atk);g.gain.exponentialRampToValueAtTime(.0001,time+atk+rel);
+    const atk=type==='sine'?.03:.25,rel=dur*.9+.6;g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+atk);g.gain.exponentialRampToValueAtTime(.0001,time+atk+rel);
     o.connect(g);g.connect(pn);pn.connect(master);pn.connect(verb);o.start(time);o.stop(time+atk+rel+.05);}
-  function schedule(){
-    while(nextTime<actx.currentTime+.4){
-      const ch=chords[chordIdx%chords.length];
-      if(beat%chordBeats===0){ch.forEach((m,k)=>voice(nf(m),nextTime,beatDur*chordBeats,'triangle',.05,k?(k%2?-.3:.3):0));
-        voice(nf(ch[0]-12),nextTime,beatDur*chordBeats,'sine',.06,0);}
-      if(beat%2===0&&Math.random()<.75)voice(nf(scaleN[Math.floor(Math.random()*scaleN.length)]),nextTime,beatDur*1.5,'sine',.05,(Math.random()-.5)*.5);
-      nextTime+=beatDur;beat++;if(beat%chordBeats===0)chordIdx++;
-    }schedId=setTimeout(schedule,90);
-  }
+  function schedule(){while(nextTime<actx.currentTime+.4){const ch=chords[chordIdx%chords.length];
+    if(beat%chordBeats===0){ch.forEach((m,k)=>voice(nf(m),nextTime,beatDur*chordBeats,'triangle',.05,k?(k%2?-.3:.3):0));voice(nf(ch[0]-12),nextTime,beatDur*chordBeats,'sine',.06,0);}
+    if(beat%2===0&&Math.random()<.75)voice(nf(scaleN[Math.floor(Math.random()*scaleN.length)]),nextTime,beatDur*1.5,'sine',.05,(Math.random()-.5)*.5);
+    nextTime+=beatDur;beat++;if(beat%chordBeats===0)chordIdx++;}schedId=setTimeout(schedule,90);}
   async function toggleMusic(btn){
-    if(!musicOn){
-      if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.0001;
-        const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;verb=reverb();const vg=actx.createGain();vg.gain.value=.5;
-        master.connect(lp);lp.connect(actx.destination);verb.connect(vg);vg.connect(actx.destination);}
-      await actx.resume();master.gain.cancelScheduledValues(actx.currentTime);
-      master.gain.setValueAtTime(Math.max(.0001,master.gain.value),actx.currentTime);master.gain.linearRampToValueAtTime(.5,actx.currentTime+1.4);
+    if(!musicOn){if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.0001;
+      const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;verb=reverb();const vg=actx.createGain();vg.gain.value=.5;
+      master.connect(lp);lp.connect(actx.destination);verb.connect(vg);vg.connect(actx.destination);}
+      await actx.resume();master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(Math.max(.0001,master.gain.value),actx.currentTime);master.gain.linearRampToValueAtTime(.5,actx.currentTime+1.4);
       nextTime=actx.currentTime+.1;beat=0;chordIdx=0;schedule();musicOn=true;state.music=true;btn.classList.add('on');
-    }else{
-      musicOn=false;state.music=false;btn.classList.remove('on');if(schedId)clearTimeout(schedId);
-      master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(master.gain.value,actx.currentTime);master.gain.linearRampToValueAtTime(.0001,actx.currentTime+.6);
-    }
+    }else{musicOn=false;state.music=false;btn.classList.remove('on');if(schedId)clearTimeout(schedId);
+      master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(master.gain.value,actx.currentTime);master.gain.linearRampToValueAtTime(.0001,actx.currentTime+.6);}
   }
 
-  resize();syncTime();frame();
+  // start
+  resize();
+  glOK=initGL();
+  if(!glOK){console.warn('WebGL niedostępny — tryb zapasowy 2D');}
+  syncTime();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
