@@ -3,572 +3,487 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Water Heart — 4MA Wodne Place Zabaw</title>
+<title>Water Heart — wizualizacja doby · 4MA</title>
 <style>
-  /* ============ TOKENY ============ */
   :root{
-    /* zmierzch — domyślny nastrój */
-    --sky-1:#fbe3d6;   /* brzoskwinia u góry */
-    --sky-2:#f8ccd8;   /* róż */
-    --sky-3:#e7b7cf;   /* liliowy róż */
-    --sky-4:#c9a9c8;   /* fiolet zmierzchu przy ziemi */
-    --sun:#ffe6c9;     /* poświata słońca */
-    --sun-core:#ffd7a8;
-    --rose:#e35d7d;    /* LED serca */
-    --rose-soft:#f28ba3;
-    --steel-1:#f4f7fa; /* połysk stali */
-    --steel-2:#c3ced9;
-    --steel-3:#8b98a8;
-    --water:#eaf6fb;
-    --ink:#5a2b40;     /* tekst */
-    --ink-soft:#8a5c6f;
-    --cream:#fff7f4;
-    --gold:#caa06a;
-    --floor:#d8c3d2;
-    --glow: .55;       /* sterowane muzyką */
-  }
-  :root[data-time="day"]{
-    --sky-1:#eaf6fb;
-    --sky-2:#fbe0ea;
-    --sky-3:#f7d0e0;
-    --sky-4:#f2d9e6;
-    --sun:#fff6e6;
-    --sun-core:#fff0d4;
     --rose:#e35d7d;
     --rose-soft:#f6a3b6;
-    --ink:#5a2b40;
-    --ink-soft:#986579;
-    --floor:#e6d4e0;
+    --panel-bg:rgba(20,14,24,.42);
+    --panel-brd:rgba(255,255,255,.18);
+    --txt:#fff;
+    --txt-dim:rgba(255,255,255,.72);
   }
-
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    background:#241019;
-    color:var(--ink);
+    background:#05070f;color:var(--txt);
     font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-    display:grid;
-    place-items:center;
-    min-height:100dvh;
-    padding:16px;
-    overflow:hidden;
+    overflow:hidden;height:100dvh;
+    -webkit-user-select:none;user-select:none;
   }
-  body::before{ /* miękkie tło poza kartą */
-    content:"";position:fixed;inset:-20%;z-index:-1;
-    background:
-      radial-gradient(60% 50% at 30% 20%, #3a1c2b 0%, transparent 60%),
-      radial-gradient(70% 60% at 80% 90%, #2b1420 0%, transparent 60%),
-      #1c0d15;
-  }
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
-  /* ============ KARTA 9:16 ============ */
-  .card{
-    position:relative;
-    width:min(430px, calc(96dvh * 9/16));
-    aspect-ratio:9/16;
-    border-radius:30px;
-    overflow:hidden;
-    box-shadow:0 40px 90px -30px rgba(40,10,25,.75), 0 0 0 1px rgba(255,255,255,.06);
-    isolation:isolate;
-    background:linear-gradient(180deg,var(--sky-1) 0%,var(--sky-2) 34%,var(--sky-3) 60%,var(--sky-4) 100%);
-    transition:background .9s ease;
-  }
-  /* słońce / poświata */
-  .sun{
-    position:absolute;left:50%;top:20%;translate:-50% -50%;
-    width:78%;aspect-ratio:1;border-radius:50%;
-    background:radial-gradient(circle,var(--sun-core) 0%,var(--sun) 30%,transparent 62%);
-    filter:blur(2px);opacity:.9;z-index:1;pointer-events:none;
-    transition:opacity .9s ease;
-  }
-  canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-
-  /* mokra tafla / odbicie */
-  .floor{
-    position:absolute;left:0;right:0;bottom:0;height:24%;z-index:2;pointer-events:none;
-    background:linear-gradient(180deg,transparent,rgba(255,255,255,.10) 30%, color-mix(in srgb,var(--floor),white 6%) 100%);
-    mix-blend-mode:screen;opacity:.7;
-  }
-
-  /* ============ SERCE ============ */
-  .stage{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
-  .heart-wrap{
-    position:relative;width:74%;margin-top:-14%;
-    filter:drop-shadow(0 6px 18px rgba(120,30,60,.28));
-    animation:breathe 6.5s ease-in-out infinite;
-  }
-  .heart-wrap.beat{animation:breathe 6.5s ease-in-out infinite, beat .9s ease-out}
-  @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.2%) scale(1.012)}}
-  @keyframes beat{0%{filter:drop-shadow(0 6px 18px rgba(120,30,60,.28)) brightness(1)}25%{filter:drop-shadow(0 0 34px var(--rose-soft)) brightness(1.12)}100%{filter:drop-shadow(0 6px 18px rgba(120,30,60,.28)) brightness(1)}}
-  svg{display:block;width:100%;height:auto;overflow:visible}
-  .glow-halo{
-    position:absolute;inset:-18%;border-radius:50%;z-index:-1;
-    background:radial-gradient(circle,var(--rose-soft) 0%,transparent 62%);
-    opacity:calc(.22 + var(--glow)*.4);
-    filter:blur(14px);
-    transition:opacity .25s ease;
-  }
-
-  /* ============ TREŚĆ ============ */
-  .content{
-    position:absolute;left:0;right:0;bottom:0;z-index:4;
-    padding:0 26px 24px;
-    display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;
-    background:linear-gradient(180deg,transparent,rgba(255,247,244,.0) 8%, color-mix(in srgb,var(--sky-4),white 8%) 92%);
-  }
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:8px;
-    font-size:11px;letter-spacing:.34em;text-transform:uppercase;font-weight:700;
-    color:var(--rose);
-  }
-  .eyebrow .dot{width:5px;height:5px;border-radius:50%;background:var(--rose)}
-  h1{
-    font-family:Georgia,'Times New Roman',serif;
-    font-weight:400;font-size:clamp(38px,12vw,58px);line-height:.92;
-    letter-spacing:.01em;color:var(--ink);text-wrap:balance;
-    text-shadow:0 1px 0 rgba(255,255,255,.5);
-  }
-  h1 em{font-style:italic;color:var(--rose)}
-  .subtitle{font-size:14.5px;color:var(--ink-soft);font-weight:600;letter-spacing:.01em}
-  .lede{font-size:12.5px;line-height:1.5;color:var(--ink-soft);max-width:30ch;opacity:.95}
-
-  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:2px}
-  .chip{
-    font-size:11px;font-weight:600;letter-spacing:.02em;
-    padding:6px 12px;border-radius:999px;
-    color:var(--ink);
-    background:rgba(255,255,255,.42);
-    border:1px solid rgba(255,255,255,.6);
-    backdrop-filter:blur(6px);
-    display:inline-flex;align-items:center;gap:6px;
-  }
-  .chip svg{width:13px;height:13px}
-
-  .controls{display:flex;gap:10px;margin-top:4px;pointer-events:auto}
-  button.ctl{
-    font:inherit;cursor:pointer;border:none;
-    display:inline-flex;align-items:center;gap:8px;
-    padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.02em;
-    transition:transform .15s ease, box-shadow .25s ease, background .25s ease;
-  }
-  button.ctl:active{transform:scale(.95)}
-  button.ctl:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
-  .btn-music{
-    color:#fff;
-    background:linear-gradient(135deg,var(--rose) 0%,var(--rose-soft) 100%);
-    box-shadow:0 10px 24px -8px var(--rose);
-  }
-  .btn-music.on{background:linear-gradient(135deg,#c74a68,#e35d7d)}
-  .btn-time{
-    color:var(--ink);
-    background:rgba(255,255,255,.5);
-    border:1px solid rgba(255,255,255,.7);
-    backdrop-filter:blur(6px);
-    padding:11px 14px;
-  }
-  .btn-music .bars{display:inline-flex;align-items:flex-end;gap:2px;height:13px}
-  .btn-music .bars i{width:3px;background:currentColor;border-radius:2px;height:40%;transform-origin:bottom}
-  .btn-music.on .bars i{animation:eq .9s ease-in-out infinite}
-  .btn-music.on .bars i:nth-child(2){animation-delay:.15s}
-  .btn-music.on .bars i:nth-child(3){animation-delay:.3s}
-  .btn-music.on .bars i:nth-child(4){animation-delay:.45s}
-  @keyframes eq{0%,100%{height:35%}50%{height:100%}}
-
-  .hint{font-size:10.5px;color:var(--ink-soft);opacity:.8;letter-spacing:.02em;margin-top:1px}
-
-  .brand{
+  /* nagłówek scenki */
+  .head{
+    position:fixed;top:0;left:0;right:0;z-index:5;
     display:flex;align-items:center;justify-content:space-between;
-    width:100%;margin-top:6px;padding-top:11px;
-    border-top:1px solid rgba(255,255,255,.35);
+    padding:18px 22px;pointer-events:none;
+    text-shadow:0 2px 10px rgba(0,0,0,.45);
   }
-  .brand .logo{display:flex;align-items:baseline;gap:6px;font-family:Georgia,serif}
-  .brand .logo b{font-size:19px;color:var(--ink);font-weight:700;letter-spacing:.01em}
-  .brand .logo span{font-size:8.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft);font-family:'Segoe UI',sans-serif;font-weight:700}
-  .brand .tag{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--rose);font-weight:700}
+  .head .brand{display:flex;flex-direction:column;gap:2px}
+  .head .brand b{font-family:Georgia,serif;font-size:22px;letter-spacing:.01em}
+  .head .brand b em{font-style:italic;color:var(--rose-soft)}
+  .head .brand span{font-size:9.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--txt-dim);font-weight:700}
+  .head .tag{
+    font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;
+    color:#fff;background:linear-gradient(135deg,var(--rose),var(--rose-soft));
+    padding:7px 12px;border-radius:999px;box-shadow:0 8px 20px -8px var(--rose);
+  }
 
-  /* mały wskaźnik na górze (do social) */
-  .topbar{
-    position:absolute;top:0;left:0;right:0;z-index:4;
-    display:flex;align-items:center;justify-content:space-between;
-    padding:16px 18px;pointer-events:none;
+  /* panel sterowania */
+  .panel{
+    position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;
+    z-index:6;width:min(560px,calc(100vw - 28px));
+    background:var(--panel-bg);border:1px solid var(--panel-brd);
+    border-radius:22px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    box-shadow:0 24px 60px -24px rgba(0,0,0,.7);
+    padding:15px 17px 16px;
+    display:flex;flex-direction:column;gap:13px;
   }
-  .topbar .col{font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:.02em;display:flex;align-items:center;gap:6px}
-  .topbar .col svg{width:15px;height:15px}
-  .topbar .hash{font-size:10px;letter-spacing:.1em;color:var(--rose);font-weight:700}
+  .clockrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .clock{display:flex;align-items:baseline;gap:10px}
+  .clock .hh{font-family:Georgia,serif;font-size:30px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .clock .phase{font-size:12px;color:var(--txt-dim);letter-spacing:.06em;font-weight:600}
+  .clock .icon{font-size:20px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+  .auto{
+    font:inherit;cursor:pointer;color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.03em;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 14px;border-radius:999px;border:1px solid var(--panel-brd);
+    background:rgba(255,255,255,.10);transition:background .2s,transform .12s;
+  }
+  .auto:hover{background:rgba(255,255,255,.18)}
+  .auto:active{transform:scale(.95)}
+  .auto.on{background:linear-gradient(135deg,var(--rose),var(--rose-soft));border-color:transparent}
 
-  @media (prefers-reduced-motion:reduce){
-    .heart-wrap,.heart-wrap.beat{animation:none}
-    .btn-music.on .bars i{animation:none;height:70%}
+  /* suwak godzin */
+  .slider{position:relative;padding:2px 0}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:999px;
+    background:linear-gradient(90deg,
+      #0b1026 0%, #2b2f63 12%, #e0a07f 22%, #ffd9ad 30%, #dff0fc 50%,
+      #ffd69a 68%, #f6a06a 76%, #9c5f84 85%, #1a2350 96%, #0b1026 100%);
+    outline:none;cursor:pointer;box-shadow:inset 0 1px 3px rgba(0,0,0,.4);
   }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);
+    border:3px solid #fff;box-shadow:0 4px 14px -3px rgba(0,0,0,.6),0 0 0 4px rgba(227,93,125,.25);
+    cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff,#f6d9e0 55%,#e35d7d);
+    border:3px solid #fff;box-shadow:0 4px 14px -3px rgba(0,0,0,.6);cursor:pointer;
+  }
+  .ticks{display:flex;justify-content:space-between;margin-top:6px;padding:0 2px}
+  .ticks span{font-size:9px;color:var(--txt-dim);letter-spacing:.05em;font-variant-numeric:tabular-nums}
+
+  /* przełączniki efektów */
+  .fx{display:flex;flex-wrap:wrap;gap:8px}
+  .fx button{
+    font:inherit;cursor:pointer;flex:1 1 auto;min-width:88px;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px 10px;border-radius:13px;font-size:12.5px;font-weight:600;letter-spacing:.01em;
+    color:var(--txt-dim);background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.10);
+    transition:all .18s ease;position:relative;
+  }
+  .fx button .led{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .18s}
+  .fx button.on{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+  .fx button.on .led{background:var(--rose-soft);box-shadow:0 0 8px var(--rose-soft)}
+  .fx button:active{transform:scale(.96)}
+
+  .hint{
+    position:fixed;left:50%;bottom:calc(100% );translate:-50% 0;
+  }
+  .tip{
+    position:fixed;left:50%;translate:-50% 0;z-index:5;
+    top:64px;font-size:11px;color:var(--txt-dim);letter-spacing:.04em;
+    background:rgba(0,0,0,.22);padding:6px 12px;border-radius:999px;
+    backdrop-filter:blur(6px);pointer-events:none;
+    animation:fade 6s ease forwards;
+  }
+  @keyframes fade{0%,70%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
-  <main class="card" id="card" data-time="dusk" aria-label="Water Heart — interaktywna karta produktu 4MA">
-    <div class="sun"></div>
-    <canvas class="fx" id="fx"></canvas>
-    <div class="floor"></div>
+  <canvas id="scene"></canvas>
 
-    <div class="topbar">
-      <div class="col">
-        <svg viewBox="0 0 24 24" fill="var(--rose)"><path d="M12 21s-7.5-4.9-10-9.5C.3 8.2 2 4.5 5.5 4.5 7.7 4.5 9.3 6 12 8.9 14.7 6 16.3 4.5 18.5 4.5 22 4.5 23.7 8.2 22 11.5 19.5 16.1 12 21 12 21z"/></svg>
-        Love Collection
+  <div class="head">
+    <div class="brand">
+      <b>Water <em>Heart</em></b>
+      <span>4MA · Wodne Place Zabaw</span>
+    </div>
+    <div class="tag">Love Collection</div>
+  </div>
+
+  <div class="tip">Dotknij sceny, aby trysnęła woda ✦</div>
+
+  <div class="panel">
+    <div class="clockrow">
+      <div class="clock">
+        <span class="icon" id="phaseIcon">🌅</span>
+        <span class="hh" id="hh">18:40</span>
+        <span class="phase" id="phase">Zachód słońca</span>
       </div>
-      <div class="hash">#WaterHeart</div>
+      <button class="auto" id="auto"><span id="autoIco">▶</span> Auto</button>
     </div>
 
-    <div class="stage">
-      <div class="heart-wrap" id="heartWrap">
-        <div class="glow-halo"></div>
-        <svg viewBox="0 0 300 260" role="img" aria-label="Dwa serca ze stali 304 z podświetleniem LED">
-          <defs>
-            <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="var(--steel-1)"/>
-              <stop offset=".5" stop-color="var(--steel-2)"/>
-              <stop offset="1" stop-color="var(--steel-3)"/>
-            </linearGradient>
-            <linearGradient id="roseGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="var(--rose-soft)"/>
-              <stop offset="1" stop-color="var(--rose)"/>
-            </linearGradient>
-            <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="3.2"/>
-            </filter>
-          </defs>
-          <!-- serce większe (tło) -->
-          <g transform="translate(158 20) scale(.92)">
-            <path id="hB" d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="var(--rose)" stroke-width="20" stroke-linejoin="round" filter="url(#soft)" opacity="calc(.35 + var(--glow)*.5)"/>
-            <path d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="url(#steel)" stroke-width="13" stroke-linejoin="round"/>
-            <path d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="url(#roseGrad)" stroke-width="5" stroke-linejoin="round" opacity=".9"/>
-          </g>
-          <!-- serce mniejsze (przód) -->
-          <g transform="translate(70 44) scale(.6)">
-            <path d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="var(--rose-soft)" stroke-width="26" stroke-linejoin="round" filter="url(#soft)" opacity="calc(.4 + var(--glow)*.5)"/>
-            <path d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="url(#steel)" stroke-width="15" stroke-linejoin="round"/>
-            <path d="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z"
-                  fill="none" stroke="url(#roseGrad)" stroke-width="6" stroke-linejoin="round"/>
-          </g>
-        </svg>
-      </div>
+    <div class="slider">
+      <input type="range" id="time" min="0" max="1439" step="1" value="1120" aria-label="Pora dnia (godzina)" />
+      <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
     </div>
 
-    <div class="content">
-      <span class="eyebrow"><span class="dot"></span>4MA · Urządzenie 01</span>
-      <h1>Water <em>Heart</em></h1>
-      <p class="subtitle">Dwa serca tworzące mgłę wodną</p>
-      <p class="lede">Wodny plac zabaw, który zamienia każdy plac w miejsce pełne emocji — fontanna, mgła i światło w rytmie muzyki.</p>
-
-      <div class="chips">
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round"><path d="M12 2c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z"/></svg>Fontanna</span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round"><path d="M4 9h12M6 13h11M4 17h9"/></svg>Mgła wodna</span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round"><path d="M12 3v2M5 6l1.5 1.5M19 6l-1.5 1.5M12 8a4 4 0 0 0-2 7.5V18h4v-2.5A4 4 0 0 0 12 8zM10 21h4"/></svg>LED RGB</span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round"><path d="M9 18V6l10-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>Muzyka</span>
-      </div>
-
-      <div class="controls">
-        <button class="ctl btn-music" id="musicBtn" aria-pressed="false">
-          <span class="bars"><i></i><i></i><i></i><i></i></span>
-          <span id="musicLbl">Włącz muzykę</span>
-        </button>
-        <button class="ctl btn-time" id="timeBtn" title="Zmień porę dnia">🌙 Zmierzch</button>
-      </div>
-      <p class="hint" id="hint">Dotknij serca, aby trysnęła woda ✦</p>
-
-      <div class="brand">
-        <div class="logo"><b>4MA</b><span>Wodne Place Zabaw</span></div>
-        <div class="tag">Stal 304 · CNC</div>
-      </div>
+    <div class="fx" id="fx">
+      <button data-fx="fountain" class="on"><span class="led"></span>💧 Fontanna</button>
+      <button data-fx="mist" class="on"><span class="led"></span>🌫️ Mgła</button>
+      <button data-fx="led" class="on"><span class="led"></span>✦ LED</button>
+      <button data-fx="petals" class="on"><span class="led"></span>🌸 Płatki</button>
+      <button data-fx="music"><span class="led"></span>♪ Muzyka</button>
     </div>
-  </main>
+  </div>
 
 <script>
 (() => {
   "use strict";
-  const card = document.getElementById('card');
-  const cv = document.getElementById('fx');
-  const ctx = cv.getContext('2d');
-  const heartWrap = document.getElementById('heartWrap');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const cv=document.getElementById('scene'), ctx=cv.getContext('2d');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W=0,H=0,DPR=1;
   function resize(){
-    const r = card.getBoundingClientRect();
-    W=r.width; H=r.height;
-    DPR=Math.min(2, window.devicePixelRatio||1);
-    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    W=innerWidth;H=innerHeight;DPR=Math.min(2,devicePixelRatio||1);
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
     ctx.setTransform(DPR,0,0,DPR,0,0);
+    buildStars();
   }
-  new ResizeObserver(resize).observe(card);
-  resize();
+  addEventListener('resize',resize);
 
-  // ---------- geometria ----------
-  const G = ()=>({
-    cx: W*0.50,
-    heartY: H*0.335,     // środek serca
-    topY: H*0.20,        // szczyt dysz
-    floorY: H*0.755      // mokra tafla
-  });
+  // ---------- stan ----------
+  const state={fountain:true,mist:true,led:true,petals:true,music:false};
+  let minutes=1120;          // 18:40
+  let auto=false;
+
+  // ---------- palety doby ----------
+  // h: godzina, top/mid/hor: kolory nieba, sun: kolor tarczy, day: ilość światła 0..1, warm: ciepło nasłonecznienia
+  const STOPS=[
+    {h:0,  top:'#070b1e',mid:'#111a3d',hor:'#1d2650',sun:'#cfd8ff',day:0.05,warm:0.05},
+    {h:4,  top:'#0a1030',mid:'#182154',hor:'#2b2f63',sun:'#cfd8ff',day:0.08,warm:0.05},
+    {h:5.5,top:'#2c2547',mid:'#7d5a86',hor:'#e6a486',sun:'#ffd0a6',day:0.32,warm:0.7},
+    {h:7,  top:'#7fa9cf',mid:'#f0c49f',hor:'#ffdcb0',sun:'#fff0d8',day:0.62,warm:0.6},
+    {h:10, top:'#6fa9e0',mid:'#bfe0f4',hor:'#e9f4fb',sun:'#fff8ec',day:0.95,warm:0.25},
+    {h:13, top:'#5b9fe6',mid:'#a6d2f2',hor:'#dff0fc',sun:'#fffaf0',day:1.0, warm:0.2},
+    {h:16, top:'#5f9fe0',mid:'#c3ddf0',hor:'#e6f2fb',sun:'#fff4e0',day:0.9, warm:0.35},
+    {h:17.5,top:'#5b7fc9',mid:'#eec294',hor:'#ffd79c',sun:'#ffdca0',day:0.78,warm:0.75},
+    {h:18.7,top:'#3f3d7a',mid:'#c65d88',hor:'#f7a76c',sun:'#ff9d63',day:0.5, warm:0.95},
+    {h:20, top:'#241f52',mid:'#5a3e78',hor:'#9c5f84',sun:'#ffb98f',day:0.22,warm:0.5},
+    {h:22, top:'#0c1230',mid:'#1a2350',hor:'#2a2f5e',sun:'#cfd8ff',day:0.08,warm:0.1},
+    {h:24, top:'#070b1e',mid:'#111a3d',hor:'#1d2650',sun:'#cfd8ff',day:0.05,warm:0.05}
+  ];
+  const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const rgb=(a,t)=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const lerpC=(A,B,t)=>[lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];
+  function sky(hour){
+    let i=0;for(;i<STOPS.length-1;i++){if(hour>=STOPS[i].h&&hour<=STOPS[i+1].h)break;}
+    const A=STOPS[i],B=STOPS[i+1],t=(hour-A.h)/(B.h-A.h||1);
+    return{
+      top:lerpC(hx(A.top),hx(B.top),t),
+      mid:lerpC(hx(A.mid),hx(B.mid),t),
+      hor:lerpC(hx(A.hor),hx(B.hor),t),
+      sun:lerpC(hx(A.sun),hx(B.sun),t),
+      day:lerp(A.day,B.day,t),
+      warm:lerp(A.warm,B.warm,t)
+    };
+  }
+
+  // ---------- gwiazdy ----------
+  let stars=[];
+  function buildStars(){
+    stars=[];const n=Math.round((W*H)/9000);
+    for(let i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H*0.62,r:Math.random()*1.3+.3,tw:Math.random()*6.28,sp:.5+Math.random()});
+  }
 
   // ---------- cząsteczki ----------
-  const jets=[], mist=[], splash=[], petals=[];
-  const JET_MAX = reduce?140:520;
-  const grav = 0.055;
-
-  function spawnJet(x,y,vx,vy,life){
-    if(jets.length>JET_MAX) return;
-    jets.push({x,y,vx,vy,life,age:0,r:1.1+Math.random()*1.3});
+  const jets=[],mist=[],splash=[],petals=[];
+  const JMAX=reduce?150:600;
+  function heartGeom(){
+    const hh=Math.min(H*0.40,W*0.42);
+    const gy=H*0.72;
+    const s=hh/210;
+    const cy=gy-105*s;
+    const dx=hh*0.24;
+    return{hh,gy,s,cy,cx:W/2,dx};
   }
-  function spawnMist(x,y){
-    if(mist.length>(reduce?40:150)) return;
-    mist.push({x,y,vx:(Math.random()-.5)*.25,vy:-.25-Math.random()*.4,
-      age:0,life:120+Math.random()*90,r:8+Math.random()*16});
-  }
-  function spawnSplash(x,y){
-    for(let i=0;i<3;i++){
-      splash.push({x,y,vx:(Math.random()-.5)*1.8,vy:-Math.random()*1.6-.3,
-        age:0,life:24+Math.random()*16,r:1+Math.random()*1.4});
-    }
-  }
-  function spawnPetal(){
-    if(petals.length>18) return;
-    petals.push({x:Math.random()*W,y:-20,vx:.2+Math.random()*.5,
-      vy:.3+Math.random()*.5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,
-      s:5+Math.random()*6,sway:Math.random()*6.28,age:0,life:600});
-  }
-
-  let t=0;
   function emit(){
-    const g=G();
-    t+=1;
-    // central geyser — przez środek serca
-    const gStr = 1 + glowVal*0.7;
+    if(!state.fountain) return;
+    const g=heartGeom();
+    // gejzer centralny (między sercami)
     for(let i=0;i<2;i++){
-      const spread=(Math.random()-.5)*1.1;
-      spawnJet(g.cx+spread*4, g.heartY+H*0.06, spread*0.6, -(3.8+Math.random()*1.6)*gStr, 200);
+      const sp=(Math.random()-.5)*1.0;
+      jets.push({x:g.cx+sp*5,y:g.cy+g.hh*0.16,vx:sp*.7,vy:-(4.0+Math.random()*1.8),age:0,life:220,r:1.1+Math.random()*1.3});
     }
-    // arki z boków serca (fan)
-    const nozzles=[-1,1];
-    nozzles.forEach(side=>{
-      if(Math.random()<0.9){
-        const ox=g.cx+side*W*0.16;
-        const oy=g.heartY-H*0.03;
-        spawnJet(ox,oy, side*(1.4+Math.random()*1.1), -(2.6+Math.random()*1.2)*gStr, 200);
-      }
-    });
-    // drobne dysze u podstawy
+    // łuki z boków (z górnych łuków serc)
+    [-1,1].forEach(sd=>{ if(Math.random()<.85){
+      jets.push({x:g.cx+sd*g.dx*1.6,y:g.cy-g.hh*0.14,vx:sd*(1.6+Math.random()*1.2),vy:-(2.6+Math.random()*1.2),age:0,life:210,r:1+Math.random()*1.2});
+    }});
+    // dysze u podstawy
     for(let i=0;i<2;i++){
-      const ox=g.cx+(Math.random()-.5)*W*0.34;
-      spawnJet(ox,g.floorY-6,(Math.random()-.5)*0.6,-(1.6+Math.random()*1.4),160);
+      const ox=g.cx+(Math.random()-.5)*g.hh*0.9;
+      jets.push({x:ox,y:g.gy-4,vx:(Math.random()-.5)*.6,vy:-(1.6+Math.random()*1.5),age:0,life:170,r:1+Math.random()});
     }
-    // mgła
-    if(t%3===0){
-      spawnMist(g.cx+(Math.random()-.5)*W*0.4, g.floorY-4);
-      spawnMist(g.cx+(Math.random()-.5)*W*0.22, g.heartY+H*0.02);
+    if(jets.length>JMAX) jets.splice(0,jets.length-JMAX);
+  }
+  function emitMist(){
+    if(!state.mist||mist.length>(reduce?45:170))return;
+    const g=heartGeom();
+    mist.push({x:g.cx+(Math.random()-.5)*g.hh*1.1,y:g.gy-2,vx:(Math.random()-.5)*.25,vy:-.2-Math.random()*.35,age:0,life:150+Math.random()*90,r:10+Math.random()*20});
+  }
+  function emitPetal(){
+    if(!state.petals||reduce||petals.length>16)return;
+    petals.push({x:Math.random()*W,y:-20,vx:.2+Math.random()*.5,vy:.35+Math.random()*.5,rot:Math.random()*6.28,vr:(Math.random()-.5)*.05,s:5+Math.random()*6,sway:Math.random()*6.28});
+  }
+  function stepParticles(){
+    const g=heartGeom(),grav=.055;
+    for(let i=jets.length-1;i>=0;i--){const p=jets[i];p.vy+=grav;p.x+=p.vx;p.y+=p.vy;p.age++;
+      if(p.y>=g.gy){for(let k=0;k<2;k++)splash.push({x:p.x,y:g.gy,vx:(Math.random()-.5)*1.8,vy:-Math.random()*1.5-.3,age:0,life:22+Math.random()*14,r:1+Math.random()*1.3});jets.splice(i,1);continue;}
+      if(p.age>p.life)jets.splice(i,1);}
+    for(let i=mist.length-1;i>=0;i--){const m=mist[i];m.x+=m.vx;m.y+=m.vy;m.vy*=.995;m.r+=.16;m.age++;if(m.age>m.life)mist.splice(i,1);}
+    for(let i=splash.length-1;i>=0;i--){const s=splash[i];s.vy+=grav*1.4;s.x+=s.vx;s.y+=s.vy;s.age++;if(s.age>s.life)splash.splice(i,1);}
+    for(let i=petals.length-1;i>=0;i--){const p=petals[i];p.sway+=.03;p.x+=p.vx+Math.sin(p.sway)*.4;p.y+=p.vy;p.rot+=p.vr;if(p.y>H+20)petals.splice(i,1);}
+  }
+
+  // ---------- serce (Path2D) ----------
+  const HEART="M150 235 C 40 165, 8 96, 60 52 C 92 25, 132 40, 150 78 C 168 40, 208 25, 240 52 C 292 96, 260 165, 150 235 Z";
+  const HP=new Path2D(HEART);
+  function drawHeart(cx,cy,h,ledI,dayF){
+    const s=h/210;
+    ctx.save();ctx.translate(cx,cy);ctx.scale(s,s);ctx.translate(-150,-130);
+    ctx.lineJoin='round';ctx.lineCap='round';
+    // poświata LED
+    if(ledI>0.02){
+      ctx.save();ctx.globalAlpha=ledI;ctx.strokeStyle='#f6a3b6';
+      ctx.shadowColor='#ff6f92';ctx.shadowBlur=34;ctx.lineWidth=17;ctx.stroke(HP);
+      ctx.shadowBlur=14;ctx.lineWidth=9;ctx.strokeStyle='#ffd2dd';ctx.stroke(HP);ctx.restore();
     }
+    // stal 304
+    const gr=ctx.createLinearGradient(0,25,0,235);
+    const b=0.55+0.45*dayF; // ciemniejsza nocą
+    gr.addColorStop(0,`rgba(${244*b|0},${247*b|0},${250*b|0},1)`);
+    gr.addColorStop(.5,`rgba(${195*b|0},${206*b|0},${217*b|0},1)`);
+    gr.addColorStop(1,`rgba(${139*b|0},${152*b|0},${168*b|0},1)`);
+    ctx.lineWidth=15;ctx.strokeStyle=gr;ctx.stroke(HP);
+    // wewnętrzna linia różana
+    ctx.lineWidth=5;ctx.globalAlpha=0.45+0.55*ledI;ctx.strokeStyle='#e35d7d';ctx.stroke(HP);
+    // błysk
+    ctx.globalAlpha=0.5;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,255,255,.85)';
+    ctx.save();ctx.beginPath();ctx.rect(40,40,120,120);ctx.clip();ctx.stroke(HP);ctx.restore();
+    ctx.restore();
+  }
+  function drawHearts(ledI,dayF){
+    const g=heartGeom();
+    drawHeart(g.cx-g.dx,g.cy,g.hh,ledI,dayF);
+    drawHeart(g.cx+g.dx,g.cy,g.hh,ledI,dayF);
+  }
+
+  // ---------- render ----------
+  let glow=0.5;
+  function frame(){
+    if(auto){minutes=(minutes+ (reduce?2: .9))%1440; syncTime();}
+    const hour=minutes/60;
+    const P=sky(hour);
+    const g=heartGeom();
+
+    // niebo
+    const sg=ctx.createLinearGradient(0,0,0,g.gy);
+    sg.addColorStop(0,rgb(P.top));sg.addColorStop(.6,rgb(P.mid));sg.addColorStop(1,rgb(P.hor));
+    ctx.fillStyle=sg;ctx.fillRect(0,0,W,g.gy);
+
+    // gwiazdy
+    const night=Math.max(0,1-P.day*1.4);
+    if(night>0.02){
+      for(const st of stars){st.tw+=0.03*st.sp;const a=night*(0.4+0.6*Math.abs(Math.sin(st.tw)));
+        ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,6.283);ctx.fill();}
+    }
+
+    // słońce / księżyc
+    drawCelestial(hour,P,g.gy);
+
+    // ciepła poświata nasłonecznienia
+    if(P.warm>0.05){
+      const cp=celestialPos(hour,g.gy);
+      const wg=ctx.createRadialGradient(cp.x,cp.y,0,cp.x,cp.y,Math.max(W,H)*0.7);
+      wg.addColorStop(0,`rgba(${P.sun[0]|0},${P.sun[1]|0},${P.sun[2]|0},${P.warm*0.35*(cp.sun?1:0.15)})`);
+      wg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=wg;ctx.fillRect(0,0,W,g.gy);ctx.restore();
+    }
+
+    // plac / mokra tafla
+    const grd=ctx.createLinearGradient(0,g.gy,0,H);
+    const hc=P.hor;
+    grd.addColorStop(0,`rgba(${hc[0]*.7|0},${hc[1]*.7|0},${hc[2]*.7|0},1)`);
+    grd.addColorStop(1,`rgba(${hc[0]*.32|0},${hc[1]*.32|0},${hc[2]*.34|0},1)`);
+    ctx.fillStyle=grd;ctx.fillRect(0,g.gy,W,H-g.gy);
+    // odblask nieba na tafli
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=0.16;
+    const rgd=ctx.createLinearGradient(0,g.gy,0,H);rgd.addColorStop(0,rgb(P.hor));rgd.addColorStop(.6,'rgba(0,0,0,0)');
+    ctx.fillStyle=rgd;ctx.fillRect(0,g.gy,W,H-g.gy);ctx.restore();
+
+    // odbicie serc
+    const ledI=state.led?(0.25+night*0.75):0;
+    ctx.save();
+    ctx.translate(0,2*g.gy);ctx.scale(1,-0.62);ctx.globalAlpha=0.20;
+    drawHearts(ledI*0.8,P.day);
+    ctx.restore();
+    // zanik odbicia
+    const fade=ctx.createLinearGradient(0,g.gy,0,H);
+    fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,`rgba(${hc[0]*.32|0},${hc[1]*.32|0},${hc[2]*.34|0},.85)`);
+    ctx.fillStyle=fade;ctx.fillRect(0,g.gy,W,H-g.gy);
+    // poświata pod sercem na tafli
+    if(ledI>0.05){
+      const pg=ctx.createRadialGradient(g.cx,g.gy,0,g.cx,g.gy,g.hh);
+      pg.addColorStop(0,`rgba(255,120,150,${0.18*ledI})`);pg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=pg;ctx.fillRect(0,g.gy-g.hh*0.2,W,H-(g.gy-g.hh*0.2));ctx.restore();
+    }
+
+    // mgła za sercem
+    emitMist();
+    ctx.save();ctx.globalCompositeOperation='screen';
+    for(const m of mist){const a=(1-m.age/m.life)*(0.10+0.06*P.day);
+      ctx.fillStyle=`rgba(255,255,255,${a})`;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,6.283);ctx.fill();}
+    ctx.restore();
+
+    // serca
+    drawHearts(ledI,P.day);
+
+    // woda
+    emit();
+    ctx.save();ctx.globalCompositeOperation='screen';
+    for(const p of jets){const a=Math.min(1,(1-p.age/p.life)+.2);
+      ctx.fillStyle=`rgba(233,247,253,${a*0.9})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+    for(const s of splash){const a=(1-s.age/s.life);
+      ctx.fillStyle=`rgba(240,250,255,${a*0.8})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();}
+    ctx.restore();
+
     // płatki
-    if(!reduce && t%70===0) spawnPetal();
-  }
-
-  function step(){
-    const g=G();
-    // jets
-    for(let i=jets.length-1;i>=0;i--){
-      const p=jets[i];
-      p.vy+=grav; p.x+=p.vx; p.y+=p.vy; p.age++;
-      if(p.y>=g.floorY){ spawnSplash(p.x,g.floorY); jets.splice(i,1); continue; }
-      if(p.age>p.life){ jets.splice(i,1); }
-    }
-    for(let i=mist.length-1;i>=0;i--){
-      const m=mist[i]; m.x+=m.vx; m.y+=m.vy; m.vy*=.995; m.age++; m.r+=.15;
-      if(m.age>m.life) mist.splice(i,1);
-    }
-    for(let i=splash.length-1;i>=0;i--){
-      const s=splash[i]; s.vy+=grav*1.4; s.x+=s.vx; s.y+=s.vy; s.age++;
-      if(s.age>s.life) splash.splice(i,1);
-    }
-    for(let i=petals.length-1;i>=0;i--){
-      const p=petals[i]; p.sway+=.03; p.x+=p.vx+Math.sin(p.sway)*.4; p.y+=p.vy; p.rot+=p.vr; p.age++;
-      if(p.y>H+20) petals.splice(i,1);
-    }
-  }
-
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    const g=G();
-
-    // mgła (za wodą)
-    ctx.globalCompositeOperation='source-over';
-    for(const m of mist){
-      const a=(1-m.age/m.life);
-      ctx.fillStyle=`rgba(255,255,255,${a*0.10})`;
-      ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,6.283);ctx.fill();
-    }
-
-    // woda — tryb screen dla świetlistości
-    ctx.globalCompositeOperation='screen';
-    for(const p of jets){
-      const a=Math.min(1,(1-p.age/p.life)+.2);
-      ctx.fillStyle=`rgba(233,247,253,${a*0.9})`;
-      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();
-    }
-    for(const s of splash){
-      const a=(1-s.age/s.life);
-      ctx.fillStyle=`rgba(240,250,255,${a*0.8})`;
-      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.283);ctx.fill();
-    }
-    ctx.globalCompositeOperation='source-over';
-
-    // płatki róż
-    for(const p of petals){
-      ctx.save();
-      ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-      ctx.globalAlpha=.75;
-      const grad=ctx.createLinearGradient(0,-p.s,0,p.s);
-      grad.addColorStop(0,'#f6a9bd');grad.addColorStop(1,'#e35d7d');
-      ctx.fillStyle=grad;
-      ctx.beginPath();
-      ctx.ellipse(0,0,p.s*0.62,p.s,0,0,6.283);
-      ctx.fill();
-      ctx.restore();
-    }
+    if(Math.random()<0.02)emitPetal();
+    for(const p of petals){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=.75;
+      const gp=ctx.createLinearGradient(0,-p.s,0,p.s);gp.addColorStop(0,'#f6a9bd');gp.addColorStop(1,'#e35d7d');
+      ctx.fillStyle=gp;ctx.beginPath();ctx.ellipse(0,0,p.s*.62,p.s,0,0,6.283);ctx.fill();ctx.restore();}
     ctx.globalAlpha=1;
+
+    stepParticles();
+    requestAnimationFrame(frame);
   }
 
-  // ---------- pętla ----------
-  let glowVal=0.55;
-  function loop(){
-    // oddech poświaty
-    const breath=0.45+Math.sin(t*0.03)*0.15;
-    glowVal += ((musicOn?musicGlow:breath)-glowVal)*0.08;
-    card.style.setProperty('--glow', glowVal.toFixed(3));
-    emit(); step(); draw();
-    requestAnimationFrame(loop);
+  function celestialPos(hour,gy){
+    // słońce widoczne ~5.3..18.9
+    const sr=5.3,ss=18.9;
+    if(hour>=sr&&hour<=ss){const f=(hour-sr)/(ss-sr);
+      return{x:W*f,y:gy-Math.sin(f*Math.PI)*(H*0.60)-6,sun:true};}
+    // księżyc
+    let mh=hour<sr?hour+24:hour;const mr=ss,mss=sr+24;const f=(mh-mr)/(mss-mr);
+    return{x:W*f,y:gy-Math.sin(f*Math.PI)*(H*0.55)-6,sun:false};
   }
-  loop();
-
-  // ---------- interakcja: dotknij serca ----------
-  function burst(x,y){
-    const g=G();
-    for(let i=0;i<70;i++){
-      const ang=-Math.PI/2 + (Math.random()-.5)*2.4;
-      const sp=3+Math.random()*4;
-      spawnJet(x||g.cx, y||g.heartY, Math.cos(ang)*sp, Math.sin(ang)*sp, 160);
+  function drawCelestial(hour,P,gy){
+    const c=celestialPos(hour,gy);
+    if(c.y>gy+40)return;
+    const R=c.sun?Math.min(W,H)*0.045:Math.min(W,H)*0.036;
+    // halo
+    const hg=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,R*5);
+    const col=c.sun?P.sun:[210,220,255];
+    hg.addColorStop(0,`rgba(${col[0]|0},${col[1]|0},${col[2]|0},${c.sun?0.55:0.35})`);
+    hg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.save();ctx.globalCompositeOperation='screen';ctx.fillStyle=hg;
+    ctx.beginPath();ctx.arc(c.x,c.y,R*5,0,6.283);ctx.fill();ctx.restore();
+    // tarcza
+    ctx.beginPath();ctx.arc(c.x,c.y,R,0,6.283);
+    ctx.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;ctx.fill();
+    if(!c.sun){ // cień księżyca
+      ctx.save();ctx.globalCompositeOperation='destination-out';
+      ctx.beginPath();ctx.arc(c.x+R*0.42,c.y-R*0.32,R*0.92,0,6.283);ctx.fill();ctx.restore();
+      ctx.beginPath();ctx.arc(c.x,c.y,R,0,6.283);ctx.strokeStyle='rgba(220,228,255,.5)';ctx.lineWidth=1;ctx.stroke();
     }
-    for(let i=0;i<12;i++) spawnMist((x||g.cx)+(Math.random()-.5)*60,(y||g.heartY));
-    if(!reduce){ heartWrap.classList.remove('beat'); void heartWrap.offsetWidth; heartWrap.classList.add('beat'); }
-    document.getElementById('hint').style.opacity='.4';
   }
-  card.addEventListener('pointerdown', e=>{
-    const r=card.getBoundingClientRect();
-    burst(e.clientX-r.left, e.clientY-r.top);
-    if(!musicOn) {} // sama woda; muzyka osobnym przyciskiem
+
+  // ---------- UI ----------
+  const el=id=>document.getElementById(id);
+  const timeInput=el('time'),hhEl=el('hh'),phaseEl=el('phase'),iconEl=el('phaseIcon');
+  const PHASES=[
+    [0,'Noc','🌙'],[5,'Świt','🌄'],[7,'Poranek','🌅'],[11,'Dzień','☀️'],
+    [16,'Złota godzina','🌇'],[18.2,'Zachód słońca','🌆'],[20,'Zmierzch','🌌'],[22,'Noc','🌙']
+  ];
+  function phaseFor(hour){let r=PHASES[0];for(const p of PHASES){if(hour>=p[0])r=p;}return r;}
+  function syncTime(){
+    const hour=minutes/60,hh=Math.floor(hour),mm=Math.floor(minutes%60);
+    hhEl.textContent=String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+    const p=phaseFor(hour);phaseEl.textContent=p[1];iconEl.textContent=p[2];
+    timeInput.value=Math.floor(minutes);
+  }
+  timeInput.addEventListener('input',()=>{minutes=+timeInput.value;auto=false;el('auto').classList.remove('on');el('autoIco').textContent='▶';syncTime();});
+  el('auto').addEventListener('click',()=>{auto=!auto;el('auto').classList.toggle('on',auto);el('autoIco').textContent=auto?'⏸':'▶';});
+
+  document.getElementById('fx').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const key=b.dataset.fx;
+    if(key==='music'){toggleMusic(b);return;}
+    state[key]=!state[key];b.classList.toggle('on',state[key]);
   });
 
-  // ---------- pora dnia ----------
-  const timeBtn=document.getElementById('timeBtn');
-  timeBtn.addEventListener('click',()=>{
-    const dusk = card.getAttribute('data-time')==='dusk';
-    card.setAttribute('data-time', dusk?'day':'dusk');
-    document.documentElement.setAttribute('data-time', dusk?'day':'dusk');
-    timeBtn.textContent = dusk ? '☀️ Dzień' : '🌙 Zmierzch';
+  // splash na dotyk
+  cv.addEventListener('pointerdown',e=>{
+    const g=heartGeom();
+    for(let i=0;i<80;i++){const ang=-Math.PI/2+(Math.random()-.5)*2.6,sp=3+Math.random()*4.5;
+      jets.push({x:e.clientX,y:e.clientY,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,age:0,life:150,r:1+Math.random()*1.4});}
+    for(let i=0;i<10;i++)mist.push({x:e.clientX+(Math.random()-.5)*50,y:e.clientY,vx:(Math.random()-.5)*.3,vy:-.3,age:0,life:120,r:12});
   });
 
-  // ================= MUZYKA (Web Audio, generatywna) =================
-  let actx=null, master=null, verb=null, musicOn=false, musicGlow=0.55, schedId=null;
-  let nextTime=0, chordIdx=0, beat=0;
-  const musicBtn=document.getElementById('musicBtn');
-  const musicLbl=document.getElementById('musicLbl');
-
-  const nf = m => 440*Math.pow(2,(m-69)/12);
-  // D-dur: D  A  Bm  G   (I V vi IV)
+  // ================= MUZYKA =================
+  let actx=null,master=null,verb=null,musicOn=false,schedId=null,nextTime=0,chordIdx=0,beat=0;
+  const nf=m=>440*Math.pow(2,(m-69)/12);
   const chords=[[50,57,62,66],[45,52,57,61],[47,54,59,62],[43,50,55,59]];
-  const scale=[62,64,66,69,71,74,76]; // D-dur wyżej, do melodii
-  const beatDur=0.5; // s
-  const chordBeats=8;
-
-  function makeReverb(){
-    const len=actx.sampleRate*2.4, buf=actx.createBuffer(2,len,actx.sampleRate);
-    for(let ch=0;ch<2;ch++){
-      const d=buf.getChannelData(ch);
-      for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);
-    }
-    const c=actx.createConvolver(); c.buffer=buf; return c;
-  }
+  const scaleN=[62,64,66,69,71,74,76];const beatDur=.5,chordBeats=8;
+  function reverb(){const len=actx.sampleRate*2.4,buf=actx.createBuffer(2,len,actx.sampleRate);
+    for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+    const c=actx.createConvolver();c.buffer=buf;return c;}
   function voice(freq,time,dur,type,vol,pan){
-    const o=actx.createOscillator(), g=actx.createGain(), pn=actx.createStereoPanner();
-    o.type=type; o.frequency.value=freq;
-    if(type!=='sine'){ o.detune.value=(Math.random()-.5)*6; }
-    pn.pan.value=pan||0;
-    const atk=type==='sine'?0.03:0.25, rel=dur*0.9+0.6;
-    g.gain.setValueAtTime(0,time);
-    g.gain.linearRampToValueAtTime(vol,time+atk);
-    g.gain.exponentialRampToValueAtTime(0.0001,time+atk+rel);
-    o.connect(g); g.connect(pn); pn.connect(master); pn.connect(verb);
-    o.start(time); o.stop(time+atk+rel+0.05);
-  }
+    const o=actx.createOscillator(),g=actx.createGain(),pn=actx.createStereoPanner();
+    o.type=type;o.frequency.value=freq;if(type!=='sine')o.detune.value=(Math.random()-.5)*6;pn.pan.value=pan||0;
+    const atk=type==='sine'?.03:.25,rel=dur*.9+.6;
+    g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+atk);g.gain.exponentialRampToValueAtTime(.0001,time+atk+rel);
+    o.connect(g);g.connect(pn);pn.connect(master);pn.connect(verb);o.start(time);o.stop(time+atk+rel+.05);}
   function schedule(){
-    while(nextTime < actx.currentTime + 0.4){
+    while(nextTime<actx.currentTime+.4){
       const ch=chords[chordIdx%chords.length];
-      if(beat%chordBeats===0){
-        // pad — akord
-        ch.forEach((m,k)=> voice(nf(m), nextTime, beatDur*chordBeats, 'triangle', 0.05, k? (k%2?-.3:.3):0));
-        // bas
-        voice(nf(ch[0]-12), nextTime, beatDur*chordBeats, 'sine', 0.06, 0);
-        // sygnał wizualny — puls poświaty na zmianę akordu
-        musicGlow=0.95;
-      }
-      // melodia — delikatne nutki
-      if(beat%2===0 && Math.random()<0.75){
-        const m=scale[(Math.floor(Math.random()*scale.length))];
-        voice(nf(m), nextTime, beatDur*1.5, 'sine', 0.05, (Math.random()-.5)*.5);
-      }
-      musicGlow += (0.5 - musicGlow)*0.15; // powolny powrót
-      nextTime += beatDur; beat++;
-      if(beat%chordBeats===0) chordIdx++;
-    }
-    schedId=setTimeout(schedule,90);
+      if(beat%chordBeats===0){ch.forEach((m,k)=>voice(nf(m),nextTime,beatDur*chordBeats,'triangle',.05,k?(k%2?-.3:.3):0));
+        voice(nf(ch[0]-12),nextTime,beatDur*chordBeats,'sine',.06,0);}
+      if(beat%2===0&&Math.random()<.75)voice(nf(scaleN[Math.floor(Math.random()*scaleN.length)]),nextTime,beatDur*1.5,'sine',.05,(Math.random()-.5)*.5);
+      nextTime+=beatDur;beat++;if(beat%chordBeats===0)chordIdx++;
+    }schedId=setTimeout(schedule,90);
   }
-  async function startMusic(){
-    if(!actx){
-      actx=new (window.AudioContext||window.webkitAudioContext)();
-      master=actx.createGain(); master.gain.value=0.0001;
-      const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2600;
-      verb=makeReverb(); const vg=actx.createGain(); vg.gain.value=0.5;
-      master.connect(lp); lp.connect(actx.destination);
-      verb.connect(vg); vg.connect(actx.destination);
-    }
-    await actx.resume();
-    master.gain.cancelScheduledValues(actx.currentTime);
-    master.gain.setValueAtTime(Math.max(0.0001,master.gain.value),actx.currentTime);
-    master.gain.linearRampToValueAtTime(0.5, actx.currentTime+1.5);
-    nextTime=actx.currentTime+0.1; beat=0; chordIdx=0;
-    schedule();
-    musicOn=true;
-  }
-  function stopMusic(){
-    musicOn=false;
-    if(schedId) clearTimeout(schedId);
-    if(master){
-      master.gain.cancelScheduledValues(actx.currentTime);
-      master.gain.setValueAtTime(master.gain.value,actx.currentTime);
-      master.gain.linearRampToValueAtTime(0.0001, actx.currentTime+0.6);
+  async function toggleMusic(btn){
+    if(!musicOn){
+      if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.0001;
+        const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;verb=reverb();const vg=actx.createGain();vg.gain.value=.5;
+        master.connect(lp);lp.connect(actx.destination);verb.connect(vg);vg.connect(actx.destination);}
+      await actx.resume();master.gain.cancelScheduledValues(actx.currentTime);
+      master.gain.setValueAtTime(Math.max(.0001,master.gain.value),actx.currentTime);master.gain.linearRampToValueAtTime(.5,actx.currentTime+1.4);
+      nextTime=actx.currentTime+.1;beat=0;chordIdx=0;schedule();musicOn=true;state.music=true;btn.classList.add('on');
+    }else{
+      musicOn=false;state.music=false;btn.classList.remove('on');if(schedId)clearTimeout(schedId);
+      master.gain.cancelScheduledValues(actx.currentTime);master.gain.setValueAtTime(master.gain.value,actx.currentTime);master.gain.linearRampToValueAtTime(.0001,actx.currentTime+.6);
     }
   }
-  musicBtn.addEventListener('click', ()=>{
-    if(musicOn){
-      stopMusic();
-      musicBtn.classList.remove('on'); musicBtn.setAttribute('aria-pressed','false');
-      musicLbl.textContent='Włącz muzykę';
-    } else {
-      startMusic();
-      musicBtn.classList.add('on'); musicBtn.setAttribute('aria-pressed','true');
-      musicLbl.textContent='Muzyka gra';
-    }
-  });
+
+  resize();syncTime();frame();
 })();
 </script>
 </body>
