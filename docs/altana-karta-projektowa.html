@@ -1,0 +1,514 @@
+<title>Altana — przestrzeń publiczna · karta projektowa</title>
+<style>
+  :root {
+    --paper: #FBFAF7;
+    --panel: #FFFFFF;
+    --ink: #1E2220;
+    --graphite: #55595455;
+    --graphite-solid: #565A54;
+    --line: #C9C7BE;
+    --line-strong: #9A9C93;
+    --larch: #C0722E;
+    --larch-soft: #E4C7A6;
+    --moss: #5B6E4F;
+    --steel: #6E828C;
+    --dim: #8A8D84;
+    --shadow: 0 1px 2px rgba(30,34,32,.06), 0 8px 24px rgba(30,34,32,.05);
+    --r: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #16191A;
+      --panel: #1D2122;
+      --ink: #ECEAE2;
+      --graphite-solid: #A7ABA2;
+      --line: #34393A;
+      --line-strong: #4C5253;
+      --larch: #D98B45;
+      --larch-soft: #6b4d31;
+      --moss: #8BA079;
+      --steel: #8EA5B0;
+      --dim: #8A8F88;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #16191A; --panel: #1D2122; --ink: #ECEAE2; --graphite-solid: #A7ABA2;
+    --line: #34393A; --line-strong: #4C5253; --larch: #D98B45; --larch-soft: #6b4d31;
+    --moss: #8BA079; --steel: #8EA5B0; --dim: #8A8F88;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"] {
+    --paper: #FBFAF7; --panel: #FFFFFF; --ink: #1E2220; --graphite-solid: #565A54;
+    --line: #C9C7BE; --line-strong: #9A9C93; --larch: #C0722E; --larch-soft: #E4C7A6;
+    --moss: #5B6E4F; --steel: #6E828C; --dim: #8A8D84;
+    --shadow: 0 1px 2px rgba(30,34,32,.06), 0 8px 24px rgba(30,34,32,.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sans { font-family: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+  .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px 80px; }
+
+  /* ---- Titleblock ---- */
+  header.tb {
+    border-bottom: 2px solid var(--ink);
+    margin-top: 40px;
+    padding-bottom: 18px;
+  }
+  .tb-eyebrow {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: .22em;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--larch);
+  }
+  h1 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1.02;
+    margin: .28em 0 .1em;
+    text-wrap: balance;
+  }
+  .tb-sub { font-size: 18px; color: var(--graphite-solid); max-width: 62ch; margin: 6px 0 22px; }
+  .tb-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .tb-meta div {
+    padding: 10px 14px;
+    border-right: 1px solid var(--line);
+  }
+  .tb-meta div:last-child { border-right: none; }
+  .tb-meta .k {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim);
+  }
+  .tb-meta .v { font-family: ui-monospace, Menlo, monospace; font-size: 15px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+
+  /* ---- Sections ---- */
+  section { margin-top: 54px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 22px; }
+  .sec-num { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--larch); font-weight: 700; }
+  h2 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 22px; letter-spacing: -.01em; margin: 0; }
+  h3 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: .01em; margin: 26px 0 8px; }
+  p { margin: 0 0 14px; max-width: 68ch; }
+
+  .lead { font-size: 18px; }
+  strong { color: var(--ink); }
+
+  /* ---- Drawings ---- */
+  .plates { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .plates { grid-template-columns: 1fr; } }
+  figure {
+    margin: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .fig-wide { grid-column: 1 / -1; }
+  figure .draw { width: 100%; height: auto; display: block; overflow-x: auto; }
+  figcaption {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: var(--graphite-solid);
+    border-top: 1px solid var(--line);
+    padding: 9px 14px;
+    display: flex; justify-content: space-between; gap: 10px;
+    background: var(--paper);
+  }
+  figcaption .tag { color: var(--dim); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+
+  /* svg tokens */
+  .s-ink { stroke: var(--ink); }
+  .s-line { stroke: var(--line-strong); }
+  .s-dim { stroke: var(--dim); }
+  .f-larch { fill: var(--larch); }
+  .t-dim { fill: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .t-lab { fill: var(--graphite-solid); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; }
+  .t-lab-b { fill: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; font-weight:700; }
+
+  /* ---- Tables ---- */
+  .tbl-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--dim); background: var(--paper); }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num { font-family: ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+  /* ---- Cards / grids ---- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); }
+  .card .ico { width: 30px; height: 30px; margin-bottom: 8px; }
+  .card h4 { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; margin: 0 0 4px; }
+  .card p { font-size: 13.5px; margin: 0; color: var(--graphite-solid); }
+
+  ul.tick { list-style: none; padding: 0; margin: 0 0 14px; max-width: 68ch; }
+  ul.tick li { position: relative; padding-left: 22px; margin-bottom: 8px; }
+  ul.tick li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; background: var(--larch); border-radius: 2px; }
+
+  .pill { display:inline-block; font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:.04em; padding:3px 9px; border-radius:100px; border:1px solid var(--line-strong); color:var(--graphite-solid); margin:0 6px 6px 0; }
+  .pill.on { background: var(--moss); border-color: var(--moss); color: #fff; }
+
+  footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid var(--line); font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size: 12px; color: var(--dim); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+</style>
+
+<div class="wrap">
+
+  <header class="tb">
+    <div class="tb-eyebrow">Karta projektowa · mała architektura</div>
+    <h1>Altana do przestrzeni publicznej</h1>
+    <p class="tb-sub">Ażurowy pawilon stalowo-modrzewiowy 2,2 × 2,2 m z donicami na pnącza i wbudowanym siedziskiem. Rozwinięcie karty katalogowej do wersji miejskiej — trwałość, wytrzymałość, użytkowość.</p>
+    <div class="tb-meta">
+      <div><div class="k">Rzut</div><div class="v">2,2 × 2,2 m</div></div>
+      <div><div class="k">Powierzchnia</div><div class="v">4,84 m²</div></div>
+      <div><div class="k">Wys. w świetle</div><div class="v">2,25 m</div></div>
+      <div><div class="k">Śnieg</div><div class="v">1,5 kN/m²</div></div>
+      <div><div class="k">Wiatr</div><div class="v">90 km/h</div></div>
+    </div>
+  </header>
+
+  <!-- 1 KONCEPCJA -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Koncepcja</h2></div>
+    <p class="lead">Idea jest prosta: <strong>wejść i usiąść w cieniu zieleni</strong>. Lekki, ażurowy szkielet stalowy niesie rytm listew modrzewiowych — w ścianach bocznych i w dachu. Trzy boki działają jak <strong>kraty (trejaże)</strong> prowadzące pnącza z donic; jeden bok pozostaje w pełni otwarty jako wejście, także dla wózka.</p>
+    <p>Dach z listew daje grę światłocienia zamiast szczelnego zadaszenia — nie wymaga rynien (zgodnie z kartą), a z czasem zostaje „zazieleniony" przez pnącza. Kolorystyka jest powściągliwa: matowy antracyt stali + naturalny olejowany modrzew, tak by obiekt wtapiał się w kontekst i schodził na drugi plan po zazielenieniu.</p>
+  </section>
+
+  <!-- 2 RYSUNKI -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Rysunki techniczne</h2></div>
+    <div class="plates">
+
+      <!-- PLAN -->
+      <figure>
+        <svg class="draw" viewBox="0 0 460 400" role="img" aria-label="Rzut altany">
+          <!-- dim frame -->
+          <!-- outer dimension -->
+          <g stroke-width="1">
+            <line class="s-dim" x1="90" y1="60" x2="90" y2="46"/>
+            <line class="s-dim" x1="370" y1="60" x2="370" y2="46"/>
+            <line class="s-dim" x1="90" y1="52" x2="370" y2="52"/>
+          </g>
+          <text class="t-dim" x="230" y="42" text-anchor="middle">2200</text>
+
+          <g stroke-width="1">
+            <line class="s-dim" x1="400" y1="80" x2="414" y2="80"/>
+            <line class="s-dim" x1="400" y1="360" x2="414" y2="360"/>
+            <line class="s-dim" x1="407" y1="80" x2="407" y2="360"/>
+          </g>
+          <text class="t-dim" x="420" y="224" text-anchor="middle" transform="rotate(90 420 224)">2200</text>
+
+          <!-- roof slab outline (dashed = zasięg dachu) -->
+          <rect x="90" y="80" width="280" height="280" fill="none" class="s-line" stroke-dasharray="5 4" stroke-width="1.2"/>
+
+          <!-- larch roof slats (plan, faint) -->
+          <g stroke="var(--larch)" stroke-width="3" opacity=".28">
+            <line x1="105" y1="80" x2="105" y2="360"/>
+            <line x1="130" y1="80" x2="130" y2="360"/>
+            <line x1="155" y1="80" x2="155" y2="360"/>
+            <line x1="180" y1="80" x2="180" y2="360"/>
+            <line x1="205" y1="80" x2="205" y2="360"/>
+            <line x1="230" y1="80" x2="230" y2="360"/>
+            <line x1="255" y1="80" x2="255" y2="360"/>
+            <line x1="280" y1="80" x2="280" y2="360"/>
+            <line x1="305" y1="80" x2="305" y2="360"/>
+            <line x1="330" y1="80" x2="330" y2="360"/>
+            <line x1="355" y1="80" x2="355" y2="360"/>
+          </g>
+
+          <!-- columns 90x90 -->
+          <g class="f-larch" fill="var(--steel)">
+            <rect x="90" y="80" width="14" height="14"/>
+            <rect x="356" y="80" width="14" height="14"/>
+            <rect x="90" y="346" width="14" height="14"/>
+            <rect x="356" y="346" width="14" height="14"/>
+          </g>
+
+          <!-- trellis walls (3 sides: top, left, right) thick larch -->
+          <g stroke="var(--larch)" stroke-width="6">
+            <line x1="97" y1="87" x2="363" y2="87"/>   <!-- back wall -->
+            <line x1="97" y1="87" x2="97" y2="353"/>   <!-- left wall -->
+            <line x1="363" y1="87" x2="363" y2="353"/> <!-- right wall -->
+          </g>
+
+          <!-- planters (2) along back & left -->
+          <g fill="var(--moss)" opacity=".85">
+            <rect x="150" y="88" width="140" height="26" rx="3"/>   <!-- back planter -->
+            <rect x="98" y="150" width="26" height="140" rx="3"/>   <!-- left planter -->
+          </g>
+          <text class="t-lab" x="220" y="105" text-anchor="middle" fill="#fff" font-size="9">DONICA · PNĄCZA</text>
+
+          <!-- L-bench along right + front-right -->
+          <g fill="var(--larch)" opacity=".9">
+            <rect x="330" y="150" width="30" height="150" rx="3"/>  <!-- along right -->
+            <rect x="210" y="322" width="150" height="30" rx="3"/>  <!-- along front -->
+          </g>
+          <text class="t-lab" x="345" y="230" text-anchor="middle" fill="#fff" font-size="8.5" transform="rotate(90 345 230)">SIEDZISKO L</text>
+
+          <!-- open side arrow (bottom-left = wejście) -->
+          <g stroke="var(--ink)" stroke-width="1.4" fill="none">
+            <path d="M120 400 L120 370 M120 370 L114 378 M120 370 L126 378" transform="translate(0,-30)"/>
+          </g>
+          <text class="t-lab-b" x="150" y="378" font-size="10">WEJŚCIE (bok otwarty)</text>
+        </svg>
+        <figcaption><span>Rzut · słupy, kraty, donice, ława L</span><span class="tag">skala poglądowa</span></figcaption>
+      </figure>
+
+      <!-- FRONT ELEVATION -->
+      <figure>
+        <svg class="draw" viewBox="0 0 460 400" role="img" aria-label="Elewacja frontowa">
+          <!-- ground -->
+          <line class="s-ink" x1="40" y1="340" x2="430" y2="340" stroke-width="1.6"/>
+          <g stroke="var(--dim)" stroke-width=".8">
+            <line x1="40" y1="345" x2="48" y2="337"/><line x1="60" y1="345" x2="68" y2="337"/>
+            <line x1="80" y1="345" x2="88" y2="337"/><line x1="380" y1="345" x2="388" y2="337"/>
+            <line x1="400" y1="345" x2="408" y2="337"/><line x1="420" y1="345" x2="428" y2="337"/>
+          </g>
+          <!-- foundation dashed -->
+          <rect x="95" y="340" width="16" height="34" fill="none" class="s-line" stroke-dasharray="4 3"/>
+          <rect x="349" y="340" width="16" height="34" fill="none" class="s-line" stroke-dasharray="4 3"/>
+          <text class="t-lab" x="230" y="372" text-anchor="middle">fundament ≥ 1,0 m ppt · kotwy M16 A4</text>
+
+          <!-- columns -->
+          <g fill="var(--steel)">
+            <rect x="95" y="100" width="16" height="240"/>
+            <rect x="349" y="100" width="16" height="240"/>
+          </g>
+          <!-- roof beam -->
+          <rect x="88" y="88" width="284" height="14" fill="var(--steel)"/>
+
+          <!-- roof slats (sloped, front view = row of squares) -->
+          <g fill="var(--larch)">
+            <rect x="92" y="74" width="10" height="12"/><rect x="112" y="72" width="10" height="12"/>
+            <rect x="132" y="70" width="10" height="12"/><rect x="152" y="68" width="10" height="12"/>
+            <rect x="172" y="66" width="10" height="12"/><rect x="192" y="65" width="10" height="12"/>
+            <rect x="212" y="64" width="10" height="12"/><rect x="232" y="64" width="10" height="12"/>
+            <rect x="252" y="65" width="10" height="12"/><rect x="272" y="66" width="10" height="12"/>
+            <rect x="292" y="68" width="10" height="12"/><rect x="312" y="70" width="10" height="12"/>
+            <rect x="332" y="72" width="10" height="12"/><rect x="352" y="74" width="10" height="12"/>
+          </g>
+
+          <!-- side trellis (left) vertical slats -->
+          <g stroke="var(--larch)" stroke-width="3" opacity=".8">
+            <line x1="100" y1="104" x2="100" y2="250"/>
+            <line x1="107" y1="104" x2="107" y2="250"/>
+          </g>
+          <!-- climbing plant suggestion -->
+          <path d="M104 300 C 90 250, 130 230, 110 190 C 96 160, 140 150, 120 110" fill="none" stroke="var(--moss)" stroke-width="2.2" opacity=".85"/>
+          <circle cx="112" cy="150" r="4" fill="var(--moss)"/><circle cx="118" cy="120" r="4" fill="var(--moss)"/>
+          <circle cx="100" cy="200" r="4" fill="var(--moss)"/>
+
+          <!-- planter left -->
+          <rect x="92" y="300" width="30" height="40" fill="var(--moss)" opacity=".85" rx="2"/>
+          <!-- bench -->
+          <rect x="150" y="298" width="150" height="10" fill="var(--larch)"/>
+          <rect x="160" y="308" width="8" height="32" fill="var(--larch)"/>
+          <rect x="282" y="308" width="8" height="32" fill="var(--larch)"/>
+          <rect x="290" y="258" width="10" height="42" fill="var(--larch)" opacity=".9"/><!-- backrest post -->
+          <text class="t-lab" x="225" y="326" text-anchor="middle" font-size="9">siedzisko h≈450</text>
+
+          <!-- height dims -->
+          <g stroke-width="1">
+            <line class="s-dim" x1="410" y1="88" x2="424" y2="88"/>
+            <line class="s-dim" x1="410" y1="340" x2="424" y2="340"/>
+            <line class="s-dim" x1="417" y1="88" x2="417" y2="340"/>
+          </g>
+          <text class="t-dim" x="428" y="214" text-anchor="middle" transform="rotate(90 428 214)">2250</text>
+          <g stroke-width="1">
+            <line class="s-dim" x1="410" y1="64" x2="424" y2="64"/>
+            <line class="s-dim" x1="417" y1="64" x2="417" y2="88"/>
+          </g>
+          <text class="t-dim" x="437" y="76" text-anchor="middle">≈350</text>
+        </svg>
+        <figcaption><span>Elewacja · słupy, dach listwowy, siedzisko, pnącze</span><span class="tag">skala poglądowa</span></figcaption>
+      </figure>
+
+      <!-- DETAIL: przekrój donicy + krata -->
+      <figure class="fig-wide">
+        <svg class="draw" viewBox="0 0 900 260" role="img" aria-label="Detale: donica i węzeł kotwienia">
+          <!-- DETAIL A: planter section -->
+          <text class="t-lab-b" x="40" y="30">DETAL A — przekrój donicy na pnącza</text>
+          <!-- steel box -->
+          <path d="M60 60 L60 210 L240 210 L240 60" fill="none" class="s-ink" stroke-width="2"/>
+          <!-- liner -->
+          <path d="M70 66 L70 202 L230 202 L230 66" fill="none" stroke="var(--steel)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <!-- drainage layer -->
+          <rect x="72" y="178" width="156" height="22" fill="var(--steel)" opacity=".3"/>
+          <text class="t-lab" x="250" y="194">drenaż (keramzyt 5 cm)</text>
+          <!-- substrate -->
+          <rect x="72" y="96" width="156" height="82" fill="var(--moss)" opacity=".35"/>
+          <text class="t-lab" x="250" y="140">substrat strukturalny</text>
+          <!-- plant -->
+          <path d="M150 96 C140 70, 175 55, 158 30" fill="none" stroke="var(--moss)" stroke-width="2.4"/>
+          <circle cx="150" cy="60" r="5" fill="var(--moss)"/><circle cx="162" cy="40" r="5" fill="var(--moss)"/>
+          <!-- root barrier note -->
+          <line x1="60" y1="210" x2="240" y2="210" stroke="var(--larch)" stroke-width="3"/>
+          <text class="t-lab" x="250" y="214">bariera korzeniowa + odpływ</text>
+          <text class="t-dim" x="150" y="234" text-anchor="middle">≥ 1000 × 400 × 500 mm</text>
+
+          <!-- divider -->
+          <line x1="470" y1="20" x2="470" y2="240" class="s-line" stroke-dasharray="4 4"/>
+
+          <!-- DETAIL B: anchor node -->
+          <text class="t-lab-b" x="510" y="30">DETAL B — węzeł kotwienia słupa</text>
+          <!-- column -->
+          <rect x="590" y="50" width="26" height="90" fill="var(--steel)"/>
+          <text class="t-lab" x="625" y="80">słup 90×90×4</text>
+          <!-- base plate -->
+          <rect x="560" y="140" width="86" height="12" fill="var(--ink)"/>
+          <text class="t-lab" x="655" y="150">blacha podstawy</text>
+          <!-- ground line -->
+          <line x1="510" y1="152" x2="720" y2="152" class="s-ink" stroke-width="1.4"/>
+          <!-- concrete footing -->
+          <rect x="558" y="152" width="90" height="80" fill="var(--graphite-solid)" opacity=".22"/>
+          <path d="M558 152 L648 152 L648 232 L558 232 Z" fill="none" class="s-line"/>
+          <text class="t-lab" x="655" y="200">stopa żelbetowa</text>
+          <!-- threaded rods -->
+          <g stroke="var(--larch)" stroke-width="3">
+            <line x1="572" y1="140" x2="572" y2="224"/>
+            <line x1="634" y1="140" x2="634" y2="224"/>
+          </g>
+          <text class="t-dim" x="603" y="252" text-anchor="middle">pręty gwintowane M16 · stal A4</text>
+        </svg>
+        <figcaption><span>Detale wykonawcze · donica i posadowienie</span><span class="tag">A / B</span></figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- 3 KONSTRUKCJA -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Konstrukcja i obciążenia</h2></div>
+    <p>Rama nośna: <strong>4 słupy narożne 90 × 90 × 4 mm</strong> spawane z ryglami obwodowymi 80 × 80 mm i blachami węzłowymi w narożach. Ściany ażurowe i dach: listwy modrzewiowe na stalowych ramkach/płatwiach. Montaż na miejscu — <strong>śruby ze stali nierdzewnej A4</strong>.</p>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Oddziaływanie</th><th>Wartość projektowa</th><th>Norma</th></tr></thead>
+        <tbody>
+          <tr><td>Śnieg (obc. powierzchniowe)</td><td class="num">1,5 kN/m² (150 kg/m²)</td><td>PN-EN 1991-1-3</td></tr>
+          <tr><td>Wiatr (odporność gwarantowana)</td><td class="num">25,1 m/s · 90 km/h · q≈0,39 kN/m²</td><td>PN-EN 1991-1-4</td></tr>
+          <tr><td>Ciężar własny (wg karty)</td><td class="num">442 kg</td><td>PN-EN 1991-1-1</td></tr>
+          <tr><td>Grunt w donicy (mokry, balast)</td><td class="num">≈ 320 kg / szt.</td><td>—</td></tr>
+          <tr><td>Obc. użytkowe siedziska</td><td class="num">2,0 kN/m²</td><td>PN-EN 1991-1-1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:16px"><strong>Uwaga konstruktora:</strong> dach ażurowy przepuszcza znaczną część śniegu i wiatru — wartości z karty przyjęto jako bezpieczną obwiednię. Miarodajne dla kotwienia są <strong>wypór wiatru</strong> i <strong>stateczność na przewrócenie</strong>, nie ściskanie słupów. Ciężar donic z gruntem działa korzystnie jako balast. Posadowienie <strong>≥ 1,0 m ppt</strong> (poniżej strefy przemarzania).</p>
+  </section>
+
+  <!-- 4 MATERIALY -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Materiały, powłoki, trwałość</h2></div>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Element</th><th>Materiał / powłoka</th><th>Norma / klasa</th></tr></thead>
+        <tbody>
+          <tr><td>Szkielet stalowy</td><td>stal S235 / S355</td><td>PN-EN 1993-1-1</td></tr>
+          <tr><td>Antykorozja</td><td><strong>duplex:</strong> cynk ogniowy (70–85 µm) + powłoka proszkowa</td><td>ISO 1461 + ISO 12944 · C4/C5</td></tr>
+          <tr><td>Listwy ścian i dachu</td><td>modrzew europejski (<em>Larix decidua</em>), olej UV</td><td>trwałość 3–4 (EN 350) · użytk. 3 (EN 335)</td></tr>
+          <tr><td>Łączniki</td><td>stal nierdzewna A4</td><td>PN-EN ISO 3506</td></tr>
+          <tr><td>Donice</td><td>blacha 3 mm, cynk + proszek, wkład + drenaż</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:16px">Powłoka duplex zapewnia trwałość rzędu kilkudziesięciu lat w środowisku miejskim (sól drogowa → łączniki A4). Modrzew o wysokiej trwałości naturalnej nie wymaga impregnacji ciśnieniowej — olejowanie ma charakter pielęgnacyjno-estetyczny.</p>
+  </section>
+
+  <!-- 5 DONICE / SIEDZISKO -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Donice na pnącza i siedzisko</h2></div>
+    <h3>Donice na pnącza (2 szt.)</h3>
+    <ul class="tick">
+      <li>Stalowe, zintegrowane u podstawy ścian ażurowych; ≥ 1,0 × 0,4 × 0,5 m — pojemność korzeniowa dla pnączy wieloletnich.</li>
+      <li>Warstwy: wkład ochronny → drenaż (keramzyt) → substrat strukturalny; otwory drenażowe + <strong>bariera korzeniowa</strong> chroniąca posadowienie.</li>
+      <li>Nawadnianie: zbiornik retencyjny / kroplowanie — kluczowe przy niskiej pielęgnacji w przestrzeni publicznej.</li>
+      <li>Prowadzenie: kraty listwowe jako trejaż + linki nierdzewne pionowo do rygla dachu.</li>
+    </ul>
+    <h3>Dobór pnączy — niska pielęgnacja</h3>
+    <div>
+      <span class="pill on">Winobluszcz — szybka osłona letnia</span>
+      <span class="pill on">Bluszcz — zimozielona baza</span>
+      <span class="pill">Powojnik — kwitnienie (na kratach)</span>
+      <span class="pill">Wiciokrzew — zapach, zapylacze</span>
+    </div>
+    <p style="margin-top:12px">Zalecenie: <strong>winobluszcz + bluszcz</strong> (osłona całoroczna) lub winobluszcz + powojnik (efekt kwitnienia). Unikać glicynii — zbyt ekspansywna i ciężka dla konstrukcji.</p>
+
+    <h3>Siedzisko</h3>
+    <ul class="tick">
+      <li>Ława w układzie <strong>L</strong> pod zadaszeniem — wsporniki stalowe spawane do ramy, siedzisko i oparcie z listew modrzewiowych.</li>
+      <li>Ergonomia: wys. ≈ 450 mm, głęb. 420–450 mm, oparcie ~100–105°; przerwy między listwami dla odpływu wody.</li>
+      <li>Przy siedzisku miejsce dla wózka (bok otwarty); krawędzie zaokrąglone, łączniki od spodu (antywandalizm).</li>
+    </ul>
+  </section>
+
+  <!-- 6 BHP / UTRZYMANIE -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Bezpieczeństwo · dostępność · utrzymanie</h2></div>
+    <div class="cards">
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--larch)" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+        <h4>Bezpieczeństwo</h4>
+        <p>Brak ostrych krawędzi i wystających łączników, narożniki fazowane, powłoki nietoksyczne, opcja anti-graffiti.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--larch)" stroke-width="1.8"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6m-5 0h10M9 21l3-7 3 7"/></svg>
+        <h4>Dostępność</h4>
+        <p>Próg zrównany z terenem, wejście ≥ 0,9 m, dojście utwardzone, miejsce dla wózka przy ławie.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--larch)" stroke-width="1.8"><path d="M4 20c4-8 12-8 16-16M4 20c0-6 4-10 10-11"/></svg>
+        <h4>Zieleń</h4>
+        <p>Pielęgnacja pnączy sezonowo, kontrola drenażu i nawadniania donic; docelowo naturalne zacienienie.</p>
+      </div>
+      <div class="card">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--larch)" stroke-width="1.8"><path d="M14 4l6 6-9 9-6 1 1-6z"/><path d="M12 6l6 6"/></svg>
+        <h4>Utrzymanie</h4>
+        <p>1×/rok: przegląd i dokręcenie łączników, kontrola powłok. Co 2–3 lata: olejowanie modrzewia.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Trzy wymagania — jak są spełnione</h2></div>
+    <div class="cards">
+      <div class="card" style="border-left:3px solid var(--larch)">
+        <h4>Trwałość</h4>
+        <p>Powłoka duplex (C4/C5), modrzew klasy 3–4, łączniki A4, posadowienie poniżej przemarzania.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--larch)">
+        <h4>Wytrzymałość</h4>
+        <p>Obwiednia obciążeń wg Eurokodów (śnieg 1,5 kN/m², wiatr 90 km/h); stateczność przez kotwienie i balast donic.</p>
+      </div>
+      <div class="card" style="border-left:3px solid var(--larch)">
+        <h4>Użytkowość</h4>
+        <p>Cień i zieleń, wygodna ława L, dostępność, otwarty bok wejściowy, niska pielęgnacja.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Karta projektowa · Altana do przestrzeni publicznej · wlochy2026</span>
+    <span class="mono">2,2 × 2,2 m · stal duplex + modrzew · 2026</span>
+  </footer>
+
+</div>
